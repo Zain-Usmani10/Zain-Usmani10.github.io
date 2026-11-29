@@ -238,6 +238,7 @@ section{position:relative;padding:120px 0}
 .tabs .pillbg{position:absolute;top:4px;bottom:4px;left:4px;border-radius:999px;background:var(--fg);transition:transform .5s var(--ease),width .5s var(--ease)}
 .tabpanel{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:start}
 .tabpanel[hidden]{display:none}
+.tabpanel .role+.stats{margin-top:20px}
 .tabpanel .role{font-family:var(--display);font-size:var(--fs-title);font-weight:600;letter-spacing:-.02em;line-height:1.15}
 .tabpanel .when{font-family:var(--mono);font-size:var(--fs-label);color:var(--mut);margin:8px 0 18px}
 .list{list-style:none;display:grid;gap:13px}
@@ -822,15 +823,13 @@ body:not([data-page=home]) .sec-head h2{margin-top:0}
   <div class="mission">
    <div>
     <h3 class="col-h rv">On the board · Verilog, DE10-Lite</h3>
-    <details class="more"><summary>Details</summary><div class="more-body">
-<ul class="list">
+    <ul class="list rv">
      <li><b>Mission sequencer</b>: a 7-state machine (IDLE, LOADED, ARMED, RUNNING, SAFE, COMPLETE, ABORTED) on an Intel MAX 10, booting from its own flash. Each burn fires at most once, at or after its scheduled tick, and deducts from an integer fuel ledger in grams.</li>
      <li><b>Triple modular redundancy</b>: state, burn record, fuel and burn ticks stored three times and read through a majority voter. Proven on the real board: SW0 corrupted one copy, it was outvoted and the mission completed; SW1 made all three disagree and the board latched SAFE with no capture burn.</li>
      <li><b>Autonomy</b>: the board never waits on the laptop to keep flying. A link watchdog calls the link lost after 2 s without the twice-a-second keep-alive, and only drives the displays.</li>
      <li><b>Fixed mission clock</b>: 100 ticks per second for every plan, 5 s countdown, 30 s of flight, 3 s tail. Days to arrival in integer-only arithmetic, so board and laptop agree to the day with no floating point on the FPGA.</li>
      <li><b>Cockpit</b>: six seven-segment digits plus the 640×480 VGA cockpit emulated above.</li>
     </ul>
-</div></details>
    </div>
    <div>
     <h3 class="col-h rv">On the wire and the ground · protocol, Python</h3>
@@ -1011,6 +1010,12 @@ body:not([data-page=home]) .sec-head h2{margin-top:0}
   <div class="tabpanel" role="tabpanel" id="t-emb" aria-labelledby="b-emb">
    <div>
     <div class="role">Drivers, telemetry, signal integrity</div>
+    <div class="stats">
+     <div><b>450 → &lt;300 ns</b><span>I2C rise time, fixed</span></div>
+     <div><b>14</b><span>hardware tests gate main</span></div>
+     <div><b>550 /s</b><span>samples, 11 channels</span></div>
+     <div><b>&lt;2 min</b><span>per report, from ~45</span></div>
+    </div>
     <details class="more"><summary>Details</summary><div class="more-body">
 <ul class="list">
      <li>Real-time telemetry sampling 11 vehicle-dynamics channels at 50 Hz (550 samples per second on a 20 ms period), logged to onboard storage and shown on a Qt dashboard on RPi OS.</li>
@@ -1034,17 +1039,17 @@ body:not([data-page=home]) .sec-head h2{margin-top:0}
      <div class="wire"></div>
      <div class="node"><span>pandas reports</span><em>45 min → 2 min</em></div>
     </div>
-    <div class="stats">
-     <div><b>450 → &lt;300 ns</b><span>I2C rise time, fixed</span></div>
-     <div><b>14</b><span>hardware tests gate main</span></div>
-     <div><b>550 /s</b><span>samples, 11 channels</span></div>
-     <div><b>&lt;2 min</b><span>per report, from ~45</span></div>
-    </div>
    </div>
   </div>
   <div class="tabpanel" role="tabpanel" id="t-auto" aria-labelledby="b-auto" hidden>
    <div>
     <div class="role">Cone detection to steering control</div>
+    <div class="stats">
+     <div><b>5</b><span>on the autonomy team</span></div>
+     <div><b>30</b><span>track scenarios per change</span></div>
+     <div><b>33 ms</b><span>per-frame budget</span></div>
+     <div><b>120 km/h</b><span>top speed</span></div>
+    </div>
     <details class="more"><summary>Details</summary><div class="more-body">
 <ul class="list">
      <li>Leading a team of 5 engineering students in research and development: sourcing and labelling cone datasets, training detection models, benchmarking navigation algorithms before committing to the car.</li>
@@ -1067,12 +1072,6 @@ body:not([data-page=home]) .sec-head h2{margin-top:0}
      <div class="node"><span>C++ control service</span><em>Nano C100 · 4× A57</em></div>
      <div class="wire"></div>
      <div class="split"><div class="node"><span>Steering</span></div><div class="node"><span>Braking</span></div></div>
-    </div>
-    <div class="stats">
-     <div><b>5</b><span>on the autonomy team</span></div>
-     <div><b>30</b><span>track scenarios per change</span></div>
-     <div><b>33 ms</b><span>per-frame budget</span></div>
-     <div><b>120 km/h</b><span>top speed</span></div>
     </div>
    </div>
   </div>
@@ -1099,12 +1098,14 @@ body:not([data-page=home]) .sec-head h2{margin-top:0}
    </div>
    <div>
     <p class="intro rv" style="margin-bottom:22px">IMU firmware, data pipeline and classifier. Co-authoring the biomechanics paper.</p>
-    <ul class="list rv">
+    <details class="more"><summary>Details</summary><div class="more-body">
+    <ul class="list">
      <li>ESP32 Bluetooth Low Energy firmware in C++ streaming 6-axis IMU data at 50 Hz, one sample every 20 ms.</li>
      <li>Early recordings had gaps and bursts: when the radio was busy, notifications queued faster than connection events could send them. Added a firmware ring buffer to ride out latency spikes and a sequence number on every packet, so lost samples get flagged instead of quietly stitched over.</li>
      <li>Recorded 8 participants; Python sanitization used the sequence numbers to flag gaps and dropped readings saturated at full scale (about 5 %).</li>
      <li>Features from 16,000 samples with pandas and NumPy; XGBoost and KNN reached 78.9 F1 under 5-fold cross-validation, against 61 for a threshold baseline.</li>
     </ul>
+</div></details>
     <div class="stats rv" style="grid-template-columns:repeat(3,1fr);margin-top:26px">
      <div><b><em class="ct" data-count="78.9">78.9</em></b><span>F1 (baseline 61)</span></div>
      <div><b><em class="ct" data-count="16000">16,000</em></b><span>sensor samples</span></div>
