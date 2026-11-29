@@ -720,7 +720,10 @@ body:not([data-page=home]) #work{display:none}
 .xlogo{display:grid;place-items:center;width:56px;height:56px;border-radius:12px;background:#1c120b;color:#f4e9d8;font-family:var(--display);font-weight:600;font-size:var(--fs-sm);letter-spacing:.02em;margin-bottom:10px;position:relative;overflow:hidden;
   box-shadow:0 14px 30px -20px rgba(28,18,11,.8)}
 .xlogo:after{content:"";position:absolute;right:0;top:0;width:14px;height:3px;background:#e9a94a}
-.xlogo img{width:100%;height:100%;object-fit:contain;background:#fff;padding:6px}
+.xlogo.has{background:#fff;border:1px solid var(--line)}
+.xlogo.has:after{display:none}
+.xlogo img{display:block;width:100%;height:100%;object-fit:cover}
+.xlogo.pad img{object-fit:contain;padding:7px}
 .xp-when{font-family:var(--mono);font-size:var(--fs-label);color:var(--fg2)}
 .xp-where{font-family:var(--mono);font-size:var(--fs-label);color:var(--dim)}
 .xp h3{font-family:var(--display);font-weight:600;font-size:var(--fs-title);letter-spacing:-.015em;line-height:1.2}
@@ -840,12 +843,12 @@ body:not([data-page=home]) #work{display:none}
   <div class="xp-top">
    <div class="tag">Experience</div>
    <h1>Experience</h1>
-   <p>Engineering roles first, then leadership and service.</p>
+   <p>Most of my time goes into building hardware and software. Guiding people, representing them and speaking up for them matter to me just as much.</p>
    <div class="xp-edu"><b>University of Windsor</b> · BASc, Electrical and Computer Engineering, Co-op, Minor in Computer Science · Expected Aug 2028 · GPA 3.7 / 4.0</div>
   </div>
   <h2 class="xp-group">Engineering</h2>
   <article class="xp rv">
-   <div class="xp-side"><span class="xlogo" data-k="fsae" aria-hidden="true">FE</span><div class="xp-when">Dec 2024 – Present</div><div class="xp-where">Windsor, ON</div></div>
+   <div class="xp-side"><span class="xlogo has" data-k="fsae"><img src="assets/img/logos/fsae.png" alt="Formula Electric SAE logo" width="56" height="56" loading="lazy" decoding="async"></span><div class="xp-when">Dec 2024 – Present</div><div class="xp-where">Windsor, ON</div></div>
    <div class="xp-main">
     <h3>Autonomous Navigation &amp; Embedded</h3>
     <div class="xp-org">Formula Electric SAE · Lancer Motorsport, University of Windsor</div>
@@ -862,7 +865,7 @@ body:not([data-page=home]) #work{display:none}
    </div>
   </article>
   <article class="xp rv">
-   <div class="xp-side"><span class="xlogo" data-k="ohive" aria-hidden="true">OH</span><div class="xp-when">Apr 2026 – Aug 2026</div><div class="xp-where">Windsor, ON</div></div>
+   <div class="xp-side"><span class="xlogo has" data-k="ohive"><img src="assets/img/logos/ohive.png" alt="O-Hive logo" width="56" height="56" loading="lazy" decoding="async"></span><div class="xp-when">Apr 2026 – Aug 2026</div><div class="xp-where">Windsor, ON</div></div>
    <div class="xp-main">
     <h3>FPGA and Hardware Engineering Co-op</h3>
     <div class="xp-org">O-Hive</div>
@@ -876,7 +879,7 @@ body:not([data-page=home]) #work{display:none}
    </div>
   </article>
   <article class="xp rv">
-   <div class="xp-side"><span class="xlogo" data-k="lab" aria-hidden="true">MN</span><div class="xp-when">May 2025 – Dec 2025</div><div class="xp-where">Windsor, ON</div></div>
+   <div class="xp-side"><span class="xlogo has pad" data-k="lab"><img src="assets/img/logos/uw.svg" alt="University of Windsor logo" width="56" height="56" loading="lazy" decoding="async"></span><div class="xp-when">May 2025 – Dec 2025</div><div class="xp-where">Windsor, ON</div></div>
    <div class="xp-main">
     <h3>Undergraduate Research Intern</h3>
     <div class="xp-org">Micro-Nano Mechatronics Lab, University of Windsor</div>
@@ -887,9 +890,9 @@ body:not([data-page=home]) #work{display:none}
     </ul>
    </div>
   </article>
-  <h2 class="xp-group">Leadership and service</h2>
+  <h2 class="xp-group">Leadership, advocacy and service</h2>
   <article class="xp rv">
-   <div class="xp-side"><span class="xlogo" data-k="uw" aria-hidden="true">UW</span><div class="xp-when">Dec 2024 – Present</div><div class="xp-where">Windsor, ON</div></div>
+   <div class="xp-side"><span class="xlogo has pad" data-k="uw"><img src="assets/img/logos/uw.svg" alt="University of Windsor logo" width="56" height="56" loading="lazy" decoding="async"></span><div class="xp-when">Dec 2024 – Present</div><div class="xp-where">Windsor, ON</div></div>
    <div class="xp-main">
     <h3>Student Ambassador, Campus Tours</h3>
     <div class="xp-org">University of Windsor</div>
@@ -899,7 +902,17 @@ body:not([data-page=home]) #work{display:none}
    </div>
   </article>
   <article class="xp rv">
-   <div class="xp-side"><span class="xlogo" data-k="rcn" aria-hidden="true">RCN</span><div class="xp-when">Feb 2024 – Nov 2024</div><div class="xp-where">Windsor, ON</div></div>
+   <div class="xp-side"><span class="xlogo has pad" data-k="ece"><img src="assets/img/logos/uw.svg" alt="University of Windsor logo" width="56" height="56" loading="lazy" decoding="async"></span><div class="xp-when">Sep 2024 – Present</div><div class="xp-where">Windsor, ON</div></div>
+   <div class="xp-main">
+    <h3>ECE Student Representative</h3>
+    <div class="xp-org">Department of Electrical and Computer Engineering, University of Windsor</div>
+    <ul>
+     <li>Represent undergraduate safety and academic interests at monthly departmental council meetings.</li>
+    </ul>
+   </div>
+  </article>
+  <article class="xp rv">
+   <div class="xp-side"><span class="xlogo has" data-k="rcn"><img src="assets/img/logos/rcn.png" alt="Royal Canadian Navy logo" width="56" height="56" loading="lazy" decoding="async"></span><div class="xp-when">Feb 2024 – Nov 2024</div><div class="xp-where">Windsor, ON</div></div>
    <div class="xp-main">
     <h3>Naval Reserve Sailor</h3>
     <div class="xp-org">Royal Canadian Navy</div>
@@ -909,7 +922,7 @@ body:not([data-page=home]) #work{display:none}
    </div>
   </article>
   <article class="xp rv">
-   <div class="xp-side"><span class="xlogo" data-k="pfc" aria-hidden="true">PFC</span><div class="xp-when">2023</div><div class="xp-where">Remote</div></div>
+   <div class="xp-side"><span class="xlogo has" data-k="pfc"><img src="assets/img/logos/pfc.png" alt="Prepare For Canada logo" width="56" height="56" loading="lazy" decoding="async"></span><div class="xp-when">2023</div><div class="xp-where">Remote</div></div>
    <div class="xp-main">
     <h3>Freelance Content Writer</h3>
     <div class="xp-org">Prepare For Canada</div>
