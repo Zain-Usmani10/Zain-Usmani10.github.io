@@ -666,6 +666,15 @@ body:not([data-page=home]) .sec-head h2{margin-top:0}
 .dark .sec-num span:before{background:var(--brass)}
 .sec-head h2:after{content:"";display:block;width:56px;height:4px;border-radius:2px;background:var(--ember);margin-top:20px}
 .dark .sec-head h2:after{background:var(--brass)}
+/* Home: the outlined number sits just left of the title, one underline under both */
+[data-page=home] .sec-head{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:22px;align-items:start}
+[data-page=home] .sec-head>div:not(.sec-num){display:contents}
+[data-page=home] .sec-head>div>*:not(h2){grid-column:1/-1}
+[data-page=home] .sec-head .sec-num{grid-column:1;grid-row:1;margin:0;padding-top:.06em}
+[data-page=home] .sec-head h2{grid-column:2;grid-row:1}
+[data-page=home] .sec-head h2:after{display:none}
+[data-page=home] .sec-head:after{content:"";grid-column:1/-1;grid-row:2;width:56px;height:4px;border-radius:2px;background:var(--ember);margin-top:20px}
+[data-page=home] .dark .sec-head:after{background:var(--brass)}
 /* numbers read like instruments: dark ink tiles, cream figures, a brass tick */
 .stats{background:#1c120b;border-color:#1c120b;box-shadow:0 26px 50px -34px rgba(28,18,11,.75)}
 .stats>div{position:relative;border-left-color:#3d2d21}
