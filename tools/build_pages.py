@@ -16,6 +16,8 @@ PAGES = {
                  "FPGA flight computer, depth network to RTL, board bring-up, power distribution and RTL projects."),
     "robotics": ("robotics.html", "Robotics and vision | Zain Usmani",
                  "Monocular depth and point clouds, race-car autonomy and drivers, wearable sensing and robot projects."),
+    "experience": ("experience.html", "Experience | Zain Usmani",
+                   "Zain Usmani: engineering experience at Formula Electric SAE, O-Hive and the Micro-Nano Mechatronics Lab, plus leadership and service."),
     "about": ("about.html", "About | Zain Usmani",
               "Zain Usmani: third-year Electrical and Computer Engineering student, hardware first, then vision and embedded."),
 }

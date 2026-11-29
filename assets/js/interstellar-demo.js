@@ -97,7 +97,7 @@ function bindControls(){
     const ph=M.phase,left=Math.max(0,TRIP-Math.round(clamp(M.f,0,1)*TRIP));
     goF.style.transform=`scaleX(${ph==='RUNNING'||ph==='COMPLETE'||ph==='SAFE'?clamp(M.f,0,1):0})`;
     if(ph==='IDLE')goSet('idle','idle','Launch Earth → Mars','5 s countdown, then 30 s of flight','#f5c842');
-    else if(ph==='LOADED')goSet('load','busy','Uploading the 28-byte plan','Laptop to board over serial','#f5c842');
+    else if(ph==='LOADED')goSet('load','busy','Uploading the plan: 28 Bytes','Laptop to board over serial','#f5c842');
     else if(ph==='ARMED')goSet('arm','busy','Armed','Plan accepted by the board','#f5c842');
     else if(ph==='COUNTDOWN'){const n=clamp(Math.ceil((CD-M.tick)/100),1,5);goSet('c'+n,'count','T−'+n,'Launching to Mars',HEAT[n-1],n<=2)}
     else if(ph==='COMPLETE')goSet('done','done','Arrived at Mars','Capture burn fired · fly again','#e9a94a');
