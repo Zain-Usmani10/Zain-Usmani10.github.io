@@ -318,7 +318,89 @@ function cockpitCore(NSTARS){
       }
     }
   }
-  return {W,H,R,PAL,frame,tick,hold,skip,render};
+  // why one pixel has its colour: the same decisions as render() for a single (x, y), recording which
+  // branch of vga_cockpit.v step 2 set the colour and the signal that caused it. Checked against render()
+  // on every pixel of many frames, so the answer always matches the picture.
+  function why(I,x,y){
+    const {sc,lt,drop,speed,ccx,ccy,cr,ground}=cfg();
+    let lv=0,star=-1;
+    const hit=(px,py,v,g)=>{if(px+320===x&&py+240===y&&lv<v){lv=v;star=g}};
+    const hit2=(hx,hy,v,g)=>{hit(hx*2,hy*2,v,g);hit(hx*2+1,hy*2,v,g);hit(hx*2,hy*2+1,v,g);hit(hx*2+1,hy*2+1,v,g)};
+    for(let g=0;g<NSTARS;g++){
+      const sx=fx[g]>>6,sy=fy[g]>>6,far=sx>96||sx<-96||sy>96||sy<-96;
+      if(far)hit2(sx>>1,sy>>1,3,g);else hit(sx,sy,2,g);
+      if(speed===3){hit2(mx[g]>>1,my[g]>>1,1,g);hit2(ox[g]>>1,oy[g]>>1,1,g)}
+    }
+    const dv=Math.min(I.days>>>0,9999),fk=Math.floor(Math.min(I.fuel>>>0,99999999)/1000),cdv=R.cd;
+    const D=[(dv/1000|0)%10,(dv/100|0)%10,(dv/10|0)%10,dv%10],F=[(fk/10000|0)%10,(fk/1000|0)%10,(fk/100|0)%10,(fk/10|0)%10,fk%10],
+          T=[(cdv/1000|0)%10,(cdv/100|0)%10,(cdv/10|0)%10];
+    const row=y>>4,col=x>>4;
+    const raw=row===5?BAN[R.ban*40+col]:row===27?LNK[R.link*40+col]:PAGE[R.page*1200+row*40+col];
+    let cd=raw;
+    if(cd>=44&&cd<=47)cd=I.daysValid?D[cd-44]:37;else if(cd>=48&&cd<=52)cd=F[cd-48];else if(cd>=53&&cd<=55)cd=T[cd-53];
+    const trow=(y>>1)&7;let txt=0;
+    if(cd!==255&&trow!==7){const f=(x>>1)&7;if(f>=1&&f<=5)txt=(FB[cd*8+trow]>>(5-f))&1}
+    const text={raw,code:cd,row,col,frow:trow,page:R.page,ban:R.ban,link:R.link};
+    const towerScene=sc<=2,retScene=sc>=3&&sc<=5,fc4=(R.fc>>4)&1,rb4=(R.rand>>4)&1;
+    const glowOn=(sc===1&&R.cd<=200)||(sc===2&&lt<240),fade=sc===2?(lt>>6)&7:0;
+    const r2=cr*cr,rr=(cr+5)*(cr+5),r3x=3*cr,r2x=2*cr,half=cr>>1,ban=R.ban;
+    const top=y<40,dash=y>=360,y4=y>>2,sl=150-y4,sr=490+y4;
+    const dy=y-ccy,dyy=dy*dy,dy4=(dy*4)&0x3FFF;
+    const band=(dy4>-r3x)^(dy4>-r2x)^(dy4>-cr)^(dy4>0)^(dy4>cr)^(dy4>r2x)^(dy4>r3x),equ=dy4>-cr&&dy4<cr;
+    const inL=x+10>=sl&&x<sl+10,inR=x+10>=sr&&x<sr+10;
+    let c,tag,sub=null,under=null;
+    if(!top&&!dash&&!inL&&!inR){
+      c=towerScene?(((towerScene&&(y&256)&&fade===0)?1:0)<<4)|((1+((y>>6)&7))>>fade):0;tag='sky';
+      if(lv===2){c=0x99A;tag='star_dim'}else if(lv===3){c=0xFFF;tag='star_bright'}else if(lv===1){c=0x7AF;tag='star_tail'}
+      if(towerScene){const gy=(y-drop)&1023;
+        if(x>=392&&x<424&&y>=130+drop){c=((x&7)===0||(gy&7)===0||(x&31)===(gy&31))?0x667:0x112;tag='tower'}
+        if(x>=336&&x<392&&y>=150+drop&&y<158+drop){c=0x556;tag='arm'}
+        if(fc4&&x>=404&&x<412&&y>=120+drop&&y<130+drop){c=0xF22;tag='beacon'}
+      }
+      if(cr){
+        const dx=x-ccx,d2=(dx*dx+dyy)&0xFFFFFF;
+        if(d2>=r2&&d2<rr){c=ground?0x37C:0x46A;tag='rim'}
+        else if(d2<r2){
+          if(ground){
+            const cm=((dx>>2)&255)^((((dy>>2)&31)<<3)|((dy>>7)&7))^((((dx>>2)&7)<<5)|((dx>>5)&31));
+            const city=(cm&63)===17,stripe=((r2-d2)>>15)&1;
+            c=city?0xFD6:stripe?0x143:0x132;tag='ground';sub=city?'city':stripe?'stripe':'body';
+          }else if(dx+dy>half){c=equ?0x321:0x210;tag='shadow'}
+          else{c=equ?(band?0xDA6:0xC84):(band?0xA63:0x974);tag='lit';sub=equ?'equator':'band'}
+        }
+      }
+      const gr=y>=280?((((y-280)>>2)&15)+rb4)&15:0,glow=!glowOn?0:sc===1?gr>>1:gr;
+      if(glow){const c0=c;if(glow>(c>>8))c=(c&0x0FF)|(glow<<8);if((glow>>1)>((c>>4)&15))c=(c&0xF0F)|((glow>>1)<<4);if(c!==c0){under=tag;tag='glow'}}
+      if(retScene){const adx=Math.abs(x-320),ady=Math.abs(y-200);
+        if((y===200&&adx>=14&&adx<44)||(x===320&&ady>=14&&ady<44)||(adx===80&&ady>=60&&ady<=80)||(ady===80&&adx>=60&&adx<=80)){c=0x0CC;tag='reticle'}}
+      if(sc===7&&fc4&&((y>=42&&y<48)||(y>=352&&y<358))){c=R.abortQ?0xF00:0xFA0;tag='alert'}
+      if(ban!==0&&y>=72&&y<104&&x>=128&&x<512){c=ban===2?(fc4?0x850:0x420):(fc4?0xA00:0x300);tag='banner';if(txt){c=0xFFF;tag='banner_txt'}}
+    }else if(txt){c=top?0xFFF:0x0FC;tag='txt'}
+    else if(y>=12&&y<28&&x>=592&&x<608){c=STC[I.state];tag='lamp_state'}
+    else if(y>=12&&y<28&&x>=616&&x<632){c=I.lost?(I.blink?0xF00:0x300):0x0C0;tag='lamp_link'}
+    else{
+      const scrY=y>=376&&y<456,yEdge=y===376||y===455,gRow=y>=384&&y<448,gh=448-y,y15=y&15,lrow=(y>>4)&3,ly=(y>>4)&7;
+      const sC=scrY&&x>=200&&x<440,sL=scrY&&x>=40&&x<184,sR=scrY&&x>=456&&x<600;
+      if((sC&&(x===200||x===439||yEdge))||(sL&&(x===40||x===183||yEdge))||(sR&&(x===456||x===599||yEdge))){c=0x0AA;tag='scr_edge';sub=sC?'c':sL?'l':'r'}
+      else{
+        const gIn=sL&&x>=48&&x<176&&gRow;let gCol=false,gCap=false,gNow=false,gGrid=false;
+        if(gIn){const cl=(x-48)>>1,hv=R.hist[cl];gCol=cl<R.histN&&gh<=hv;gCap=gCol&&gh+2>hv;gNow=R.lvl!==0&&gh===R.lvl&&(x&4)!==0;gGrid=y15===0||(x&31)===16}
+        const x15=x&15,lIn=sR&&x>=464&&x<592&&gRow&&x15>=3&&x15<=12&&y15>=3&&y15<=12;
+        let lOn=false;const lc=(((x>>4)&7)-5)&7;
+        if(lIn)lOn=lrow===0?(R.lf>>lc)&1:lrow===1?(R.ls>>lc)&1:((((lrow&1)<<3)|lc)<R.prog);
+        if(gCap){c=0xFB0;tag='g_cap'}else if(gNow){c=0xFB0;tag='g_now'}
+        else if(gCol){c=0x075;tag='g_col'}else if(gGrid){c=0x033;tag='g_grid'}
+        else if(lIn&&lOn){c=ly===0?0xE22:ly===1?0xEA0:0x0C4;tag='lamp_lit';sub={row:lrow,col:lc}}
+        else if(lIn){c=0x122;tag='lamp_off';sub={row:lrow,col:lc}}
+        else if(sC||sL||sR){c=0x011;tag='scr_bg';sub=sC?'c':sL?'l':'r'}
+        else if((dash&&y<363)||(top&&y>=38)){c=0x0AC;tag='trim'}
+        else if(!top&&!dash&&(x===sl-10||x===sl-9||x===sr+9||x===sr+8||x===sl+9||x===sr-10)){c=0x667;tag='strut_edge'}
+        else{c=0x223;tag='body'}
+      }
+    }
+    return {x,y,c,tag,sub,under,star,text,state:I.state,scene:sc};
+  }
+  return {W,H,R,PAL,frame,tick,hold,skip,render,why};
 }
 /*VGA-CORE-END*/
 
@@ -333,26 +415,171 @@ function boardIn(blink){
   return {state,dep:+dep,cap:+cap,tick,depTick:CD,tripTicks:FL,daysValid:+(state!==0),days,fuel,
           linkSeen:1,lost:M.link==='lost',session:1,mSeen:+M.mSeen,nSeen:+M.nSeen,rxSeen:0,blink};
 }
-function vga(cv){
+// A scripted flight for the cockpit in the page header: the same board inputs as a real Earth to Mars run,
+// with the planned blackout, looping every 44 s. Docked, plan, armed, 5 s countdown, 30 s of flight, arrival.
+function autoIn(t,blink){
+  const ms=t%44000;let state,tick=0;
+  if(ms<600)state=0;else if(ms<1200)state=1;else if(ms<2400)state=2;else{state=3;tick=Math.floor((ms-2400)/10)}
+  tick=Math.min(tick,CD+FL);
+  const dep=state===3&&tick>=CD,cap=tick>=CD+FL;if(cap)state=5;
+  const fuel=state===0?0:cap?0:dep?FUEL0-FUEL_DEP:FUEL0;
+  const days=TRIP-Math.floor(clamp(tick-CD,0,FL)*TRIP/FL),f=(tick-CD)/FL;
+  return {state,dep:+dep,cap:+cap,tick,depTick:CD,tripTicks:FL,daysValid:+(state!==0),days,fuel,
+          linkSeen:1,lost:state===3&&f>BO_A&&f<BO_B,session:1,mSeen:0,nSeen:0,rxSeen:0,blink};
+}
+// every = draw one board frame in every n (the frames in between still run, so the stars stay exact)
+function vga(cv,input,every){
+  input=input||((t,blink)=>boardIn(blink));every=every||1;
   const core=cockpitCore(48),ctx=cv.getContext('2d'),img=ctx.createImageData(640,480),
         out=new Uint32Array(img.data.buffer),buf=new Uint16Array(640*480),PAL=core.PAL;
   const FRAME_MS=16.8;                       // 840,000 clocks at 50 MHz
-  let t0=0,done=0,drawn=-1,lastTick=-1;      // done = frame_ticks so far since the board powered on
-  return function(now){
+  let t0=0,done=0,drawn=-1,lastTick=-1,lastI=null;      // done = frame_ticks so far since the board powered on
+  function draw(now){
     if(!t0)t0=now;
     const f=Math.floor((now-t0)/FRAME_MS);
-    if(f===drawn)return;
+    if(f===drawn||(drawn>=0&&f-drawn<every))return;
     if(f-done>90){core.skip(f-done-90);done=f-90}   // tab was hidden: jump ahead
-    const I=boardIn(Math.floor(f*840000/25e6)&1);   // heartbeat: toggles every 50 ticks of the free 100 Hz clock
+    const I=input(now-t0,Math.floor(f*840000/25e6)&1);   // heartbeat: toggles every 50 ticks of the free 100 Hz clock
     core.hold(I);
     if(I.tick<lastTick)lastTick=-1;
     for(let t=Math.max(lastTick+1,I.tick-400);t<=I.tick;t++)core.tick(I,t);
     lastTick=I.tick;
     while(done<f){core.frame(I);done++}
-    core.render(I,buf);
+    core.render(I,buf);lastI=I;
     for(let i=0;i<buf.length;i++)out[i]=PAL[buf[i]];
     ctx.putImageData(img,0,0);drawn=f;
-  };
+  }
+  draw.inspect=(x,y)=>lastI?core.why(lastI,x,y):null;
+  draw.rgb=c=>'#'+[c>>8,(c>>4)&15,c&15].map(v=>v.toString(16)).join('');
+  return draw;
+}
+
+/* ================= pixel inspector: click a cockpit pixel, see the Verilog line that coloured it ================= */
+const RTL_SHA='c62ab2cb974d6e992bcff52e1a17c7ec6e80c780';   // tools/sync_rtl.py copies assets/rtl/ from this commit
+const RTL_GH='https://github.com/Zain-Usmani10/Interstellar/blob/'+RTL_SHA+'/app/hardware/fpga/rtl/';
+const VC='vga_cockpit.v',VS='vga_stars.v',VT='vga_text.v',VF='vga_font.v';
+let rtlP=null;
+const getRTL=()=>rtlP||(rtlP=Promise.all([VC,VS,VT,VF].map(f=>fetch('assets/rtl/'+f).then(r=>{if(!r.ok)throw new Error(f);return r.text()})))
+  .then(t=>({[VC]:t[0].split(/\r?\n/),[VS]:t[1].split(/\r?\n/),[VT]:t[2].split(/\r?\n/),[VF]:t[3].split(/\r?\n/)})).catch(e=>{rtlP=null;throw e}));
+const findL=(R,f,re,from)=>{const L=R[f];for(let i=from||0;i<L.length;i++)if(re.test(L[i]))return i;return -1};
+const GLYPHS='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ -:.';
+const STATE_N=['IDLE','LOADED','ARMED','RUNNING','SAFE','COMPLETE','ABORTED'];
+const LAMP_F=['link lost','safe mode','aborted','masked fault seen','no majority seen','receive error seen','spare','spare'];
+const LAMP_S=['plan loaded','armed','running','departure burn done','capture burn done','complete','session open','trip days set'];
+const BAN_N=['','NO LINK - AUTONOMOUS','FAULT - SAFE MODE','MISSION ABORTED'];
+const SCR_N={c:'centre screen',l:'fuel-history screen',r:'lamp screen'};
+// per branch of step 2: the line that sets the colour (regex, line offset)
+const PICK={
+ sky:[/glass_colour = \{4'd0, sky_g, sky_b\}/],star_dim:[/2'd1: glass_colour = 12'h99A/],star_bright:[/2'd2: glass_colour = 12'hFFF/],
+ star_tail:[/2'd3: glass_colour = 12'h7AF/],tower:[/if \(tower\)\s+glass_colour/],arm:[/if \(arm\)\s+glass_colour/],beacon:[/if \(beacon\)\s+glass_colour/],
+ rim:[/if \(rim1\)\s+glass_colour/],ground:[/glass_colour = city1/],shadow:[/glass_colour = equator1 \? 12'h321/],lit:[/glass_colour = equator1 \? \(band1/],
+ glow:[/if \(glow > glass_colour/],reticle:[/if \(reticle\)\s+glass_colour/],alert:[/if \(alert_edge\)/],banner:[/if \(banner\)\s+glass_colour/],
+ banner_txt:[/if \(banner && txt1\)/],txt:[/colour = top_bar \?/],lamp_state:[/colour = state_colour;/],lamp_link:[/colour = link_lost \?/],
+ scr_edge:[/colour = 12'h0AA;/],g_cap:[/else if \(g_cap\)/,1],g_now:[/else if \(g_now\)/,1],g_col:[/else if \(g_col\)/,1],g_grid:[/else if \(g_grid\)/,1],
+ lamp_lit:[/colour = \(y1\[6:4\] == 3'd0\)/],lamp_off:[/else if \(lamp_in\)/,1],scr_bg:[/colour = 12'h011;/],trim:[/colour = 12'h0AC;/],
+ strut_edge:[/^\s*colour = 12'h667;/],body:[/colour = 12'h223;/]
+};
+// the signal behind that branch
+function causes(w){
+  const C=[],add=(f,re)=>C.push([f,re]);
+  switch(w.tag){
+    case'sky':add(VC,/wire \[3:0\] sky_b\s+=/);break;
+    case'star_dim':add(VS,/assign hit_dim/);break;case'star_bright':add(VS,/assign hit_bright/);break;case'star_tail':add(VS,/assign hit_tail/);break;
+    case'tower':add(VC,/wire tower_bar/);break;case'arm':add(VC,/wire arm\s/);break;case'beacon':add(VC,/wire beacon/);break;
+    case'rim':add(VC,/wire\s+in_rim/);break;
+    case'ground':add(VC,w.sub==='city'?/wire\s+city\s+=/:w.sub==='stripe'?/stripe1\s+<= depth\[15\]/:/wire\s+in_body/);break;
+    case'shadow':add(VC,/wire\s+shadow\s+=/);break;case'lit':add(VC,w.sub==='equator'?/wire equator/:/wire band\s/);break;
+    case'glow':add(VC,/wire \[3:0\] glow\s+=/);break;case'reticle':add(VC,/wire reticle\s+=/);break;case'alert':add(VC,/wire alert_edge/);break;
+    case'banner':add(VC,/wire banner\s+=/);break;
+    case'banner_txt':case'txt':C.push(['text']);break;
+    case'lamp_state':add(VC,new RegExp("3'd"+w.state+":\\s+state_colour"));break;
+    case'scr_edge':add(VC,new RegExp('wire scr_'+w.sub+'_edge'));break;case'scr_bg':add(VC,new RegExp('wire scr_'+w.sub+'\\s+='));break;
+    case'g_cap':add(VC,/wire\s+g_cap/);break;case'g_now':add(VC,/wire\s+g_now/);break;case'g_col':add(VC,/wire\s+g_col/);break;case'g_grid':add(VC,/wire\s+g_grid/);break;
+    case'lamp_lit':case'lamp_off':{const r=w.sub.row;add(VC,r===0?/2'd0:\s+lamp_on = lamps_fault/:r===1?/2'd1:\s+lamp_on = lamps_step/:/default: lamp_on = \(lamp_num < prog\)/);break}
+    case'strut_edge':add(VC,/wire strut_edge/);break;case'body':add(VC,/wire glass\s+=/);break;
+  }
+  return C;
+}
+// a letter: its cell in vga_text.v, the live digit (if any) in vga_cockpit.v, its row in vga_font.v
+function textLines(R,t){
+  const out=[];let n;
+  if(t.row===5)n=findL(R,VT,new RegExp("\\{2'd"+t.ban+", 6'd"+t.col+"\\}: code"),findL(R,VT,/row == 5'd5\)/));
+  else if(t.row===27)n=findL(R,VT,new RegExp("\\{2'd"+t.link+", 6'd"+t.col+"\\}: code"),findL(R,VT,/row == 5'd27\)/));
+  else n=findL(R,VT,new RegExp("\\{4'd"+t.page+", 5'd"+t.row+", 6'd"+t.col+"\\}: code"));
+  if(n>=0)out.push([VT,n]);
+  if(t.raw>=44&&t.raw<=55){const d=findL(R,VC,new RegExp("6'd"+t.raw+":\\s+txt_code"));if(d>=0)out.push([VC,d])}
+  const g=findL(R,VF,new RegExp("\\{6'd"+t.code+", 3'd"+t.frow+"\\}: bits"));if(g>=0)out.push([VF,g]);
+  return out;
+}
+function say(w){
+  const n=w.star+1,t=w.text,ch=GLYPHS[t.code]||'?';
+  const live=t.raw>=44&&t.raw<=55?(t.raw<=47?'days to arrival':t.raw<=52?'fuel in kg':'T-minus'):'';
+  const lamp=s=>s.row===0?LAMP_F[s.col]:s.row===1?LAMP_S[s.col]:'trip progress, lamp '+((s.row&1)*8+s.col+1)+' of 16';
+  switch(w.tag){
+    case'sky':return'Sky through the windshield: blue near the planet, fading to black as the shuttle climbs.';
+    case'star_dim':return'Star '+n+' of 48, near the centre, so it is one dim pixel. All 48 move once per frame.';
+    case'star_bright':return'Star '+n+' of 48, far from the centre, so it is drawn 2 × 2 and bright.';
+    case'star_tail':return'The streak behind star '+n+' of 48 in fast cruise: where it was last frame, and halfway.';
+    case'tower':return'The launch tower: a lattice made from three bit tests on x and y.';
+    case'arm':return'The arm of the launch tower.';
+    case'beacon':return'The beacon on the tower, blinking on bit 4 of the frame counter.';
+    case'rim':return'The thin glow of air at the edge of the planet.';
+    case'ground':return w.sub==='city'?'A city light on the ground: this 4 × 4 cell number scrambles to 17.':w.sub==='stripe'?'Ground below the shuttle, banded by bit 15 of r² − d².':'Ground below the shuttle, inside the circle test d² < r².';
+    case'shadow':return'The night side of the planet: dx + dy is past half the radius.';
+    case'lit':return w.sub==='equator'?'The day side, on the equator band: 4·dy within one radius.':'A cloud band on the day side: 4·dy compared with multiples of the radius.';
+    case'glow':return'Engine glow from below the windshield, brightening the red and green of what is behind it.';
+    case'reticle':return'The targeting reticle, drawn in cruise and arrival.';
+    case'alert':return'The blinking alert edge: amber in safe mode, red when aborted.';
+    case'banner':return'The banner behind '+BAN_N[t.ban]+'.';
+    case'banner_txt':return'Letter "'+ch+'" of '+BAN_N[t.ban]+'.';
+    case'txt':return live?'Digit '+ch+' of the '+live+', filled in live from the board value.':'Letter "'+ch+'" on the '+(w.y<40?'top bar':'dashboard')+'.';
+    case'lamp_state':return'The mission state lamp: '+STATE_N[w.state]+'.';
+    case'lamp_link':return'The link lamp: green while the keep-alive arrives, blinking red once the watchdog calls the link lost.';
+    case'scr_edge':return'The edge of the '+SCR_N[w.sub]+'.';
+    case'scr_bg':return'The background of the '+SCR_N[w.sub]+'.';
+    case'g_cap':return'The top of a fuel-history column: fuel left at that point of the flight.';
+    case'g_now':return'The dotted line: fuel left right now.';
+    case'g_col':return'A fuel-history column, one for every 128 mission ticks.';
+    case'g_grid':return'The grid of the fuel-history graph.';
+    case'lamp_lit':return'Lamp lit: '+lamp(w.sub)+'.';
+    case'lamp_off':return'Lamp off: '+lamp(w.sub)+'.';
+    case'trim':return'A glowing trim line on the cockpit frame.';
+    case'strut_edge':return'The edge of a windshield strut, slanted by y / 4.';
+    default:return'The cockpit body: not glass, not a screen, not a lamp.';
+  }
+}
+const escH=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function excerpt(R,f,n,before,after){
+  const L=R[f],a=Math.max(0,n-before),b=Math.min(L.length-1,n+after),rows=[];
+  let ind=1e9;for(let i=a;i<=b;i++)if(L[i].trim())ind=Math.min(ind,L[i].match(/^\s*/)[0].length);if(ind===1e9)ind=0;
+  for(let i=a;i<=b;i++)rows.push(`<span${i===n?' class="hl"':''}><i>${i+1}</i>${escH(L[i].slice(ind))||' '}</span>`);
+  return `<div class="insp-src"><a href="${RTL_GH}${f}#L${n+1}" target="_blank" rel="noopener">${f} · line ${n+1} ↗</a><pre>${rows.join('')}</pre></div>`;
+}
+function inspector(cv,api){
+  const host=cv.closest('.insp-host')||cv.parentElement;host.classList.add('insp-host');
+  const mk=document.createElement('span');mk.className='insp-mark';mk.setAttribute('aria-hidden','true');host.appendChild(mk);
+  const pn=document.createElement('div');pn.className='insp';pn.setAttribute('aria-live','polite');host.appendChild(pn);
+  let seq=0;
+  const close=()=>{seq++;pn.classList.remove('on');mk.classList.remove('on')};
+  cv.addEventListener('click',async e=>{
+    const r=cv.getBoundingClientRect(),x=clamp(Math.floor((e.clientX-r.left)/r.width*640),0,639),y=clamp(Math.floor((e.clientY-r.top)/r.height*480),0,479);
+    const w=api.inspect(x,y);if(!w)return;const my=++seq;
+    host.querySelectorAll('.insp-hint').forEach(h=>h.classList.add('gone'));
+    const hr=host.getBoundingClientRect();
+    mk.style.transform=`translate(${r.left-hr.left+(x+.5)/640*r.width}px,${r.top-hr.top+(y+.5)/480*r.height}px)`;mk.classList.add('on');
+    pn.classList.toggle('lft',x>=320);
+    const head=`<div class="insp-h"><i class="sw" style="background:${api.rgb(w.c)}"></i><b>x ${x} · y ${y}</b><span>12'h${w.c.toString(16).toUpperCase().padStart(3,'0')}</span><button type="button" class="insp-x" aria-label="Close">×</button></div><p>${say(w)}</p>`;
+    pn.innerHTML=head+'<div class="insp-wait">Reading the Verilog…</div>';pn.classList.add('on');
+    let R;try{R=await getRTL()}catch(_){if(my===seq)pn.querySelector('.insp-wait').textContent='The Verilog source could not be loaded.';return}
+    if(my!==seq)return;
+    const pk=PICK[w.tag]||PICK.body,n=findL(R,VC,pk[0])+(pk[1]||0);
+    let html=head+'<div class="insp-k">Colour set here</div>'+excerpt(R,VC,n,1,1);
+    const cs=[];causes(w).forEach(c=>{if(c[0]==='text')textLines(R,w.text).forEach(t=>cs.push(t));else{const m=findL(R,c[0],c[1]);if(m>=0)cs.push([c[0],m])}});
+    if(cs.length)html+='<div class="insp-k">Because of</div>'+cs.map(([f,m])=>excerpt(R,f,m,0,/;\s*(\/\/.*)?$/.test(R[f][m])?0:1)).join('');
+    pn.innerHTML=html;
+  });
+  pn.addEventListener('click',e=>{if(e.target.closest('.insp-x'))close()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pn.classList.contains('on'))close()});
 }
 
 /* ================= shared three helpers ================= */
@@ -533,10 +760,18 @@ function solarView(THREE){
 }
 
 /* ================= boot ================= */
+function heroVga(){
+  const cv=$('#heroVga');if(!cv)return;
+  const draw=vga(cv,autoIn,2),isVis=visible(cv);inspector(cv,draw);
+  const on=()=>!cv.closest('.stagebox')||cv.closest('.stagebox').dataset.mode==='vga';
+  let first=true;
+  (function loop(now){if(first||(isVis()&&on()&&!document.hidden)){draw(now);first=false}requestAnimationFrame(loop)})(performance.now());
+}
 function boot(){
+  try{heroVga()}catch(e){console.warn('header cockpit unavailable',e)}
   const root=$('#interstellar');if(!root)return;
   const vcv=$('#dVga');if(!vcv)return;
-  const drawVga=vga(vcv),ctlTick=bindControls();
+  const drawVga=vga(vcv),ctlTick=bindControls();inspector(vcv,drawVga);
   const loops=[(n)=>{step(n);ctlTick(n);drawVga(n)}];
   const vgaVis=visible(vcv);
   let running=false;
