@@ -104,9 +104,8 @@ def page(c, nxt):
 <main class="case" id="top">
  <section class="wrap">
   <a class="cs-back" href="{c['back'][0]}">← {esc(c['back'][1])}</a>
-  <header class="cs-head cs-row">
-   <div class="tag">Case study</div>
-   <div><div class="cs-kick">{esc(c['kicker'])}</div><h1>{esc(c['title'])}</h1><p class="cs-deck">{esc(c['deck'])}</p></div>
+  <header class="cs-head">
+   <div class="cs-kick">{esc(c['kicker'])}</div><h1>{esc(c['title'])}</h1><p class="cs-deck">{esc(c['deck'])}</p>
   </header>
   <dl class="cs-facts">{facts}</dl>
   <div class="stats cs-nums rv">{nums}</div>
