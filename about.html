@@ -656,6 +656,56 @@ body:not([data-page=home]) .sec-head h2{margin-top:0}
   *,*:before,*:after{animation:none!important;transition:none!important}
   .js .rv{opacity:1;transform:none}
 }
+/* ===== one idea per row: only the two Interstellar screens sit side by side ===== */
+.hero{min-height:0;padding:130px 0 40px}
+.hero .wrap{grid-template-columns:minmax(0,1fr);gap:40px}
+.hero .viewer{aspect-ratio:16/9;max-height:none}
+.hero .srcclip{left:18px;bottom:18px;width:30%;max-width:260px}
+.hero .srclink{display:none}
+.hero-roles .roles{margin-top:0}
+[data-page=robotics] .hero-roles{display:none}
+.sec-head{grid-template-columns:minmax(0,1fr);gap:14px}
+.sec-num{padding-top:0}
+.intro,.lede,.list,.more-p,.meta,.fork p,.stage-panel li,.about p,.sub-h p{max-width:720px}
+.sub-h{flex-direction:column;align-items:flex-start;gap:8px}
+.fork,.stage-panel,.tabpanel,.research,.mission,.pinner,.pinner.noimg,.skills,.beyond,.also,.about{grid-template-columns:minmax(0,1fr)}
+.fork{gap:24px}
+.fork .forkscroll{max-width:820px;width:100%;margin:0 auto}
+.stage-panel{min-height:0;gap:26px}
+.tabpanel{gap:24px}
+.tabpanel .stats{grid-template-columns:repeat(4,1fr)}
+.tabpanel .stats>div:nth-child(3){border-left:1px solid var(--line)}
+.tabpanel .stats>div:nth-child(n+3){border-top:0}
+.dataflow{max-width:720px}
+.mission{gap:28px}
+.research{gap:28px}
+.research>.mosaic{order:2;grid-template-columns:repeat(3,1fr);grid-template-rows:auto}
+.mosaic .tall{grid-row:auto}
+.mosaic figure{aspect-ratio:4/3}
+.mosaic img{height:100%;aspect-ratio:auto!important}
+.pinner{gap:24px}
+.pinner .gal,.pinner .diagram{max-width:760px}
+.beyond{gap:0;border-top:1px solid var(--line)}
+.beyond div{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px}
+.beyond div p{grid-column:1 / -1}
+.beyond em{margin:2px 0 6px}
+.about{gap:28px}
+.about .me{position:static;max-width:220px}
+/* the launch button */
+.launch{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;margin-top:14px;min-height:88px;padding:16px 28px;border-radius:14px;
+  background:var(--lc,#f5c842);color:#1c120b;overflow:hidden;cursor:pointer;transition:background-color .35s ease,color .35s ease,transform .2s var(--ease),box-shadow .35s;
+  box-shadow:0 14px 34px -16px var(--lc,#f5c842)}
+.launch:hover{transform:translateY(-2px)}
+.launch[aria-disabled=true]{cursor:default;transform:none}
+.launch.lt{color:#fff7ea}
+.launch .lg-fill{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);background:rgba(28,18,11,.16);pointer-events:none}
+.launch .lg-bo{position:absolute;top:0;bottom:0;left:25%;width:60%;background:repeating-linear-gradient(135deg,rgba(28,18,11,.12) 0 6px,transparent 6px 12px);opacity:0;transition:opacity .3s;pointer-events:none}
+.launch[data-mode=fly] .lg-bo{opacity:1}
+.launch .lg-t,.launch .lg-s{position:relative}
+.launch .lg-t{font-family:var(--display);font-weight:600;font-size:var(--fs-title);letter-spacing:-.01em;line-height:1.15}
+.launch[data-mode=count] .lg-t{font-family:var(--mono);font-size:44px;font-weight:500;letter-spacing:0;line-height:1}
+.launch .lg-s{font-size:var(--fs-sm);font-weight:500;opacity:.72}
+@media (max-width:760px){.tabpanel .stats{grid-template-columns:repeat(2,1fr)}.research>.mosaic{grid-template-columns:1fr 1fr}.hero .srcclip{width:42%}}
 </style>
 </head>
 <body data-page="about">
@@ -697,12 +747,6 @@ body:not([data-page=home]) .sec-head h2{margin-top:0}
    <div class="tag rv">FPGA · Digital hardware · Embedded · Vision on silicon</div>
    <h1 id="name" aria-label="Zain Usmani"><span class="l1">Zain</span><span class="l2">Usmani</span></h1>
    <p class="lede rv">Electrical and Computer Engineering, University of Windsor. I design and verify digital hardware on FPGAs, bring up boards, buses and power, and run computer vision on that hardware.</p>
-   <div class="roles rv">
-    <a href="#interstellar" class="new"><div><b>FPGA Flight Computer</b><br><span>Interstellar · Hack the Nest 2026</span></div><em>Nov 2026</em></a>
-    <a href="#ohive"><div><b>FPGA and Hardware Engineering Co-op</b><br><span>O-Hive · depth network to RTL, board bring-up, arm power</span></div><em>Apr – Aug 2026</em></a>
-    <a href="#fsae"><div><b>Autonomous Navigation Lead · Embedded Systems Developer</b><br><span>Formula Electric SAE · drivers, telemetry, autonomy</span></div><em>Dec 2024 – now</em></a>
-    <a href="#research"><div><b>Embedded Systems Research Intern</b><br><span>Micro-Nano Mechatronics Lab · BLE IMU to gait classifier</span></div><em>May – Dec 2025</em></a>
-   </div>
    <div class="cta rv">
     <a class="btn pri" href="#interstellar">Projects ↓</a>
     <a class="btn" href="mailto:zain.usmani10@gmail.com">Email</a>
@@ -726,6 +770,14 @@ body:not([data-page=home]) .sec-head h2{margin-top:0}
    <svg class="srclink" viewBox="0 0 100 60" aria-hidden="true"><path d="M2 58 C30 58 40 10 98 4"/></svg>
    </div>
   </div>
+  <div class="hero-roles">
+   <div class="roles rv">
+    <a href="#interstellar" class="new"><div><b>FPGA Flight Computer</b><br><span>Interstellar · Hack the Nest 2026</span></div><em>Nov 2026</em></a>
+    <a href="#ohive"><div><b>FPGA and Hardware Engineering Co-op</b><br><span>O-Hive · depth network to RTL, board bring-up, arm power</span></div><em>Apr – Aug 2026</em></a>
+    <a href="#fsae"><div><b>Autonomous Navigation Lead · Embedded Systems Developer</b><br><span>Formula Electric SAE · drivers, telemetry, autonomy</span></div><em>Dec 2024 – now</em></a>
+    <a href="#research"><div><b>Embedded Systems Research Intern</b><br><span>Micro-Nano Mechatronics Lab · BLE IMU to gait classifier</span></div><em>May – Dec 2025</em></a>
+   </div>
+  </div>
  </div>
 </header>
 
@@ -746,6 +798,28 @@ body:not([data-page=home]) .sec-head h2{margin-top:0}
  </div>
 </section>
 
+<!-- ================= ACTIVITY ================= -->
+<section id="activity">
+ <div class="wrap">
+  <div class="sec-head">
+   <div class="sec-num">GitHub</div>
+   <div>
+    <h2 class="kerf">GitHub activity</h2>
+    <p class="intro rv">Commits, pull requests and reviews over the last twelve months.</p>
+   </div>
+  </div>
+  <div class="cal" id="cal">
+   <div class="cal-scroll"></div>
+   <div class="cal-foot">
+    <span id="caltot">Loading contributions…</span>
+    <a href="https://github.com/Zain-Usmani10" target="_blank" rel="noopener">@Zain-Usmani10 ↗</a>
+    <span class="cal-legend" aria-hidden="true">Less<i style="background:var(--cal-0)"></i><i style="background:var(--cal-1)"></i><i style="background:var(--cal-2)"></i><i style="background:var(--cal-3)"></i><i style="background:var(--cal-4)"></i>More</span>
+   </div>
+   <div class="cal-tip" id="caltip" aria-hidden="true"></div>
+  </div>
+ </div>
+</section>
+
 <!-- ================= INTERSTELLAR ================= -->
 <section id="interstellar" class="dark">
  <div class="wrap">
@@ -762,9 +836,8 @@ body:not([data-page=home]) .sec-head h2{margin-top:0}
 
   <div class="demo rv" id="idemo">
    <div class="demo-head">
-    <div><div class="tag">Mission control and FPGA cockpit</div><div class="demo-state" id="dState">Docked at Earth</div></div>
+    <div class="tag">Mission control and FPGA cockpit</div>
     <div class="demo-ctl">
-     <button class="btn pri sm" id="dLaunch">Launch Earth → Mars</button>
      <button class="sw" id="dSw0" aria-pressed="false" title="Corrupt one of the three copies">SW0</button>
      <button class="sw" id="dSw1" aria-pressed="false" title="Make all three copies disagree">SW1</button>
      <button class="sw" id="dReset">Reset</button>
@@ -784,8 +857,7 @@ body:not([data-page=home]) .sec-head h2{margin-top:0}
      <div class="scap">SHUTTLE COMPUTER · DE10-LITE VGA</div>
     </figure>
    </div>
-   <div class="dtl"><div class="dbar" id="dBar"><i id="dFill"></i><span class="bo" style="left:calc(25% + 5%*.25);width:calc(75%*.6)"></span></div>
-    <div class="dlab"><span>countdown 5 s</span><span>departure burn</span><span class="c">blackout · 25–85 % of flight</span><span>capture burn</span></div></div>
+   <button class="launch" id="dGo" type="button" aria-live="polite"><span class="lg-fill" id="dGoF"></span><span class="lg-bo" aria-hidden="true"></span><span class="lg-t" id="dGoT">Launch Earth → Mars</span><span class="lg-s" id="dGoS">5 s countdown, then 15 s of flight</span></button>
    <details class="more"><summary>How the demo works</summary><div class="more-body">
 <p class="more-p">Left is what mission control knows: only what the board has reported, and during the blackout just a dashed estimate. Right is the board's own VGA cockpit, which always knows the real state: state, days to arrival, fuel cells, the three memory copies (A B C), the burn record and the tick counter in binary. Flip <b>SW1</b> during the blackout and only the cockpit sees it, until the link comes back. Recreated in Three.js and canvas from the real protocol and timing (flight compressed to 15 s); the hackathon app's 3D frontend was a teammate's.</p>
 </div></details>
@@ -1155,31 +1227,9 @@ body:not([data-page=home]) .sec-head h2{margin-top:0}
  </div>
 </section>
 
-<!-- ================= ACTIVITY ================= -->
-<section id="activity">
- <div class="wrap">
-  <div class="sec-head">
-   <div class="sec-num">07 / Activity</div>
-   <div>
-    <h2 class="kerf">GitHub activity</h2>
-    <p class="intro rv">Commits, pull requests and reviews over the last twelve months.</p>
-   </div>
-  </div>
-  <div class="cal" id="cal">
-   <div class="cal-scroll"></div>
-   <div class="cal-foot">
-    <span id="caltot">Loading contributions…</span>
-    <a href="https://github.com/Zain-Usmani10" target="_blank" rel="noopener">@Zain-Usmani10 ↗</a>
-    <span class="cal-legend" aria-hidden="true">Less<i style="background:var(--cal-0)"></i><i style="background:var(--cal-1)"></i><i style="background:var(--cal-2)"></i><i style="background:var(--cal-3)"></i><i style="background:var(--cal-4)"></i>More</span>
-   </div>
-   <div class="cal-tip" id="caltip" aria-hidden="true"></div>
-  </div>
- </div>
-</section>
-
 <section class="contact" id="contact">
  <div class="wrap">
-  <div class="tag rv">08 / Contact</div>
+  <div class="tag rv">07 / Contact</div>
   <h2 id="contactH" style="margin-top:18px" aria-label="Contact"><span class="cl1">Contact</span></h2>
   <a class="mail rv" href="mailto:zain.usmani10@gmail.com">zain.usmani10@gmail.com</a>
   <div class="clinks rv">
