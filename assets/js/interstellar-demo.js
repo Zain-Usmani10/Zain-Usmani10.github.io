@@ -540,14 +540,19 @@ function boot(){
   const loops=[(n)=>{step(n);ctlTick(n);drawVga(n)}];
   const vgaVis=visible(vcv);
   let running=false;
+  const idle=window.requestIdleCallback?(f,o)=>requestIdleCallback(f,o):f=>setTimeout(f,60);
   function loop(now){loops.forEach((f,i)=>{if(i===0&&!vgaVis()&&M.phase==='IDLE')return;f(now)});requestAnimationFrame(loop)}
   const start=()=>{if(running)return;running=true;requestAnimationFrame(loop);
+    // each 3D view is built in its own idle slot so neither lands on a scroll frame
     getThree().then(THREE=>{
-      try{loops.push(launchView(THREE))}catch(e){fail('#dl3d',e)}
-      try{loops.push(solarView(THREE))}catch(e){fail('#dsolar',e)}
+      idle(()=>{try{loops.push(launchView(THREE))}catch(e){fail('#dl3d',e)}},{timeout:1500});
+      idle(()=>{try{loops.push(solarView(THREE))}catch(e){fail('#dsolar',e)}},{timeout:1500});
     }).catch(e=>{fail('#dl3d',e);fail('#dsolar',e)});
   };
   new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){start();o.disconnect()}},{rootMargin:'900px 0px'}).observe(root);
+  // load and compile the 3D views in idle time after the page loads, so nothing stalls when the section scrolls in
+  const warm=()=>idle(start,{timeout:4000});
+  if(document.readyState==='complete')warm();else addEventListener('load',warm,{once:true});
   reset();
 }
 function fail(sel,e){const b=$(sel);if(b)b.classList.add('nogl');console.warn('3D demo unavailable',e)}
