@@ -4,8 +4,8 @@
 <base href="../">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RISC-V Matrix Accelerator | Case study | Zain Usmani</title>
-<meta name="description" content="Sixteen multiply-accumulates every clock, sitting on a RISC-V core&#x27;s memory bus.">
+<title>INT8 AI Accelerator IP Core | Case study | Zain Usmani</title>
+<meta name="description" content="A reusable RTL block that runs the INT8 matrix math of neural network layers, sixteen multiply-accumulates every clock.">
 <meta property="og:title" content="Zain Usmani | FPGA, RTL and Firmware">
 <meta property="og:description" content="Monocular 3D mapping, FPGA acceleration and flight computers, autonomous navigation and embedded firmware.">
 <meta property="og:image" content="assets/img/inter_setup.jpg">
@@ -945,9 +945,9 @@ body:not([data-page=home]) #work{display:none}
   <a class="cs-back" href="index.html#projects">← All projects</a>
   <header class="cs-head cs-row">
    <div class="tag">Case study</div>
-   <div><div class="cs-kick">Digital hardware · In progress</div><h1>RISC-V Matrix Accelerator</h1><p class="cs-deck">Sixteen multiply-accumulates every clock, sitting on a RISC-V core&#x27;s memory bus.</p></div>
+   <div><div class="cs-kick">Digital hardware · September 2026</div><h1>INT8 AI Accelerator IP Core</h1><p class="cs-deck">A reusable RTL block that runs the INT8 matrix math of neural network layers, sixteen multiply-accumulates every clock.</p></div>
   </header>
-  <dl class="cs-facts"><div class="cs-row"><dt>Status</dt><dd>In progress</dd></div><div class="cs-row"><dt>Target</dt><dd>DE10-Lite (Intel MAX 10) after simulation</dd></div><div class="cs-row"><dt>Built with</dt><dd>SystemVerilog, C, PicoRV32, Verilator, RISC-V GCC</dd></div></dl>
+  <dl class="cs-facts"><div class="cs-row"><dt>Host</dt><dd>A small open-source RISC-V soft core (PicoRV32); the accelerator, driver and testbenches are mine</dd></div><div class="cs-row"><dt>Target</dt><dd>Intel MAX 10 FPGA (DE10-Lite)</dd></div><div class="cs-row"><dt>Built with</dt><dd>UVM, SystemVerilog, C, RISC-V GCC, Questa, Verilator, Slang</dd></div></dl>
   <div class="stats cs-nums rv"><div><b>16</b><span>MACs per clock</span></div><div><b>INT8 → 32</b><span>operand to accumulator bits</span></div><div><b>MMIO</b><span>registers and a done interrupt</span></div></div>
   <figure class="cs-hero cs-dg rv" aria-hidden="true"><div class="diagram"><svg viewBox="0 0 460 260" font-family="JetBrains Mono, monospace" font-size="10">
    <rect x="10" y="70" width="92" height="120" rx="9" fill="#faf1e2" stroke="#c9ad84"/><text x="56" y="100" text-anchor="middle" fill="#22170f">PicoRV32</text><text x="56" y="116" text-anchor="middle" fill="#a08a72">RISC-V core</text>
@@ -958,10 +958,12 @@ body:not([data-page=home]) #work{display:none}
    <path class="flow" d="M192 22 V230" stroke="#a8792a" stroke-width="1" fill="none" opacity=".7"/><path class="flow" d="M254 22 V230" stroke="#a8792a" stroke-width="1" fill="none" opacity=".7"/><path class="flow" d="M316 22 V230" stroke="#a8792a" stroke-width="1" fill="none" opacity=".7"/><path class="flow" d="M378 22 V230" stroke="#a8792a" stroke-width="1" fill="none" opacity=".7"/>
    <text x="170" y="250" fill="#a08a72">A (INT8) flows right · B flows down · 32-bit accumulate in place</text>
   </svg></div></figure>
-  <div class="cs-story"><section class="cs-ch cs-row rv"><div class="cs-n">01</div><div><h2>Why an array</h2><p>A CPU does about one multiply at a time. Neural network layers are mostly matrix multiplies on 8-bit weights. A 4 × 4 systolic array of INT8 multiply-accumulate units with 32-bit accumulators does sixteen of them every clock: one matrix flows right, the other flows down, and each result accumulates in place.</p></div></section><section class="cs-ch cs-row rv"><div class="cs-n">02</div><div><h2>Talking to the CPU</h2><p>The array sits on a PicoRV32 RISC-V soft core as a memory-mapped peripheral, with operand, result, control and status registers and a done interrupt.</p>
-<p>The bare-metal C driver writes the operands through volatile pointers, sets the start bit, and sleeps until the done interrupt. It doesn't poll.</p></div></section><section class="cs-ch cs-row rv"><div class="cs-n">03</div><div><h2>How I&#x27;ll know it&#x27;s right</h2><p>A Verilator C++ testbench runs the real firmware on the simulated core and checks every result against a C reference model on randomized 8-bit matrices. For speed, the firmware reads the RISC-V cycle counter and compares the accelerator with a plain C triple loop. Those numbers go on this page once they're measured, not before. After simulation, it goes onto the DE10-Lite.</p></div></section></div>
+  <div class="cs-story"><section class="cs-ch cs-row rv"><div class="cs-n">01</div><div><h2>Why an array</h2><p>A CPU does about one multiply at a time. Neural network layers are mostly matrix multiplies on 8-bit weights. A 4 × 4 systolic array of INT8 multiply-accumulate units with 32-bit accumulators does sixteen of them every clock: one matrix flows right, the other flows down, and each result accumulates in place.</p></div></section><section class="cs-ch cs-row rv"><div class="cs-n">02</div><div><h2>Talking to the CPU</h2><p>The array sits on a RISC-V soft core as a memory-mapped peripheral, with operand, result, control and status registers and a done interrupt.</p>
+<p>I wrote a bare-metal C driver with RISC-V GCC. It writes the operands through volatile pointers, sets the start bit, and sleeps until the done interrupt. It doesn't poll.</p></div></section><section class="cs-ch cs-row rv"><div class="cs-n">03</div><div><h2>Verifying the block on its own</h2><p>An IP core gets reused, so it has to be right without the CPU around it. In Questa, a UVM agent takes the CPU's place on the register bus: a driver writes the registers, and a monitor watches the bus and the done interrupt. A register model describes every operand, result, control and status register.</p>
+<p>Sequences send constrained-random INT8 matrices, plus the corners that break arithmetic: all −128, all +127, mixed signs, back-to-back starts, and a start while the array is still busy. The scoreboard calls the C reference model through DPI-C and checks every result. Covergroups track input signs, the overflow corners of the 32-bit sums, and start-while-busy.</p></div></section><section class="cs-ch cs-row rv"><div class="cs-n">04</div><div><h2>Then with the real firmware</h2><p>Block-level tests can't catch a driver that writes the wrong register. A Verilator C++ testbench runs the actual firmware on the simulated RISC-V core and checks every result against the same C reference model, on randomized 8-bit matrices.</p>
+<p>One command runs it all. Slang elaboration and Verilator lint with -Wall come first, then the UVM and Verilator tests, and any error or warning fails the run. The firmware also reads the RISC-V cycle counter to compare the accelerator with a plain C triple loop. Those numbers go on this page once they're recorded.</p></div></section></div>
   
-  <div class="cs-end cs-row"><div class="tag">Built with</div><div><p>SystemVerilog, C, PicoRV32, Verilator, RISC-V GCC</p></div></div>
+  <div class="cs-end cs-row"><div class="tag">Built with</div><div><p>UVM, SystemVerilog, C, RISC-V GCC, Questa, Verilator, Slang</p></div></div>
   <a class="cs-next" href="work/pipelined-cpu.html"><span class="cs-next-k">Next case study</span><b>8-Bit Pipelined Processor Core</b><span class="cs-next-d">A three-stage CPU where back-to-back dependent instructions run with no stalls.</span><i aria-hidden="true">→</i></a>
  </section>
 </main>

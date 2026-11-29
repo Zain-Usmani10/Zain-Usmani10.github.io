@@ -1917,9 +1917,9 @@ const FXMAP={rover:'lidar',mac:'systolic',vga:'raster',cpu:'clock',amp:'gain',av
 /* ---------- projects ---------- */
 const GROUPS=[['rtl','Digital hardware','RTL, accelerators and analog design'],['emb','Robots and embedded','Firmware, power and the robots they run'],['sw','Software','Web apps and automation']];
 const PROJ=[
- {ic:'mac',g:'rtl',t:'RISC-V Matrix Accelerator',d:'In progress',b:'MAC hardware',
-  s:'A 4×4 INT8 systolic array of multiply-accumulate units, attached to a PicoRV32 RISC-V core.',
-  tools:'SystemVerilog, C, PicoRV32, Verilator, RISC-V GCC',dg:'mac',
+ {ic:'mac',g:'rtl',t:'INT8 AI Accelerator IP Core',d:'Sep 2026',b:'MAC hardware',
+  s:'A 4×4 INT8 systolic array for neural network matrix math, on a RISC-V core and verified with UVM.',
+  tools:'UVM, SystemVerilog, C, RISC-V GCC, Questa, Verilator, Slang',dg:'mac',
   l:['Designing a 4×4 systolic array of INT8 multiply-accumulate units with 32-bit accumulators: 16 MACs per clock.',
      'Attaching it to a PicoRV32 soft core as a memory-mapped peripheral: operand, result, control and status registers, plus a done interrupt.',
      'Writing a bare-metal C driver with RISC-V GCC: operands written through volatile pointers, start bit set, then sleep until the done interrupt.',
@@ -2021,7 +2021,7 @@ const PROJ=[
 ];
 // case study per project title: [page, the short story shown when the row opens]. Projects without one are listed only.
 const CS={
- 'RISC-V Matrix Accelerator':['matrix-accelerator','A CPU does about one multiply at a time. This array does sixteen every clock, sitting on a RISC-V core as a memory-mapped peripheral. A Verilator testbench runs the real firmware against a C reference model on random matrices.'],
+ 'INT8 AI Accelerator IP Core':['int8-accelerator','A CPU does about one multiply at a time. This array does sixteen every clock, the INT8 math neural network layers are made of. A UVM testbench drives its registers in place of the CPU, and a Verilator testbench runs the real firmware on the RISC-V core, both checked against a C reference model.'],
  '8-Bit Pipelined Processor Core':['pipelined-cpu','Pipelining means an instruction can need a result that has not been written back yet. Forwarding from Writeback into Execute runs dependent instructions back to back with no stalls, and a taken branch flushes the one instruction already fetched. Every ALU opcode is checked on all 65,536 operand pairs.'],
  'FPGA Video Engine':['fpga-video-engine','The first image on the monitor was one pixel off, with a stray column at the edge. Block RAM answers a clock after it is asked, so the pixels trailed their sync signals. Delaying sync and blanking by one clock lined them back up.'],
  'CMOS and BJT Amplifiers':['amplifiers','Raising the drain resistor should have raised the gain. It collapsed instead: the MOSFET had slipped out of saturation into triode. Rebalanced, the final three-stage amplifier reaches about 40 dB.'],

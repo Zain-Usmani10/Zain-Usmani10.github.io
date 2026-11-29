@@ -105,23 +105,28 @@ CASES = [
   "links": [],
  },
  {
-  "slug": "matrix-accelerator", "group": "hardware", "back": ("index.html#projects", "All projects"),
-  "title": "RISC-V Matrix Accelerator", "kicker": "Digital hardware · In progress",
-  "deck": "Sixteen multiply-accumulates every clock, sitting on a RISC-V core's memory bus.",
-  "facts": [("Status", "In progress"), ("Target", "DE10-Lite (Intel MAX 10) after simulation"),
-            ("Built with", "SystemVerilog, C, PicoRV32, Verilator, RISC-V GCC")],
+  "slug": "int8-accelerator", "group": "hardware", "back": ("index.html#projects", "All projects"),
+  "title": "INT8 AI Accelerator IP Core", "kicker": "Digital hardware · September 2026",
+  "deck": "A reusable RTL block that runs the INT8 matrix math of neural network layers, sixteen multiply-accumulates every clock.",
+  "facts": [("Host", "A small open-source RISC-V soft core (PicoRV32); the accelerator, driver and testbenches are mine"),
+            ("Target", "Intel MAX 10 FPGA (DE10-Lite)"),
+            ("Built with", "UVM, SystemVerilog, C, RISC-V GCC, Questa, Verilator, Slang")],
   "nums": [("16", "MACs per clock"), ("INT8 → 32", "operand to accumulator bits"), ("MMIO", "registers and a done interrupt")],
   "diagram": "mac",
   "chapters": [
    ("Why an array", """
 <p>A CPU does about one multiply at a time. Neural network layers are mostly matrix multiplies on 8-bit weights. A 4 × 4 systolic array of INT8 multiply-accumulate units with 32-bit accumulators does sixteen of them every clock: one matrix flows right, the other flows down, and each result accumulates in place.</p>"""),
    ("Talking to the CPU", """
-<p>The array sits on a PicoRV32 RISC-V soft core as a memory-mapped peripheral, with operand, result, control and status registers and a done interrupt.</p>
-<p>The bare-metal C driver writes the operands through volatile pointers, sets the start bit, and sleeps until the done interrupt. It doesn't poll.</p>"""),
-   ("How I'll know it's right", """
-<p>A Verilator C++ testbench runs the real firmware on the simulated core and checks every result against a C reference model on randomized 8-bit matrices. For speed, the firmware reads the RISC-V cycle counter and compares the accelerator with a plain C triple loop. Those numbers go on this page once they're measured, not before. After simulation, it goes onto the DE10-Lite.</p>"""),
+<p>The array sits on a RISC-V soft core as a memory-mapped peripheral, with operand, result, control and status registers and a done interrupt.</p>
+<p>I wrote a bare-metal C driver with RISC-V GCC. It writes the operands through volatile pointers, sets the start bit, and sleeps until the done interrupt. It doesn't poll.</p>"""),
+   ("Verifying the block on its own", """
+<p>An IP core gets reused, so it has to be right without the CPU around it. In Questa, a UVM agent takes the CPU's place on the register bus: a driver writes the registers, and a monitor watches the bus and the done interrupt. A register model describes every operand, result, control and status register.</p>
+<p>Sequences send constrained-random INT8 matrices, plus the corners that break arithmetic: all −128, all +127, mixed signs, back-to-back starts, and a start while the array is still busy. The scoreboard calls the C reference model through DPI-C and checks every result. Covergroups track input signs, the overflow corners of the 32-bit sums, and start-while-busy.</p>"""),
+   ("Then with the real firmware", """
+<p>Block-level tests can't catch a driver that writes the wrong register. A Verilator C++ testbench runs the actual firmware on the simulated RISC-V core and checks every result against the same C reference model, on randomized 8-bit matrices.</p>
+<p>One command runs it all. Slang elaboration and Verilator lint with -Wall come first, then the UVM and Verilator tests, and any error or warning fails the run. The firmware also reads the RISC-V cycle counter to compare the accelerator with a plain C triple loop. Those numbers go on this page once they're recorded.</p>"""),
   ],
-  "built": "SystemVerilog, C, PicoRV32, Verilator, RISC-V GCC",
+  "built": "UVM, SystemVerilog, C, RISC-V GCC, Questa, Verilator, Slang",
   "links": [],
  },
  {
