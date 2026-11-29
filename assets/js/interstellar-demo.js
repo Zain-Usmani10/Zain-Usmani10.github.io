@@ -56,16 +56,25 @@ M.seen=snapshot();
 
 /* ================= controls + timeline ================= */
 function bindControls(){
-  const bL=$('#dLaunch'),b0=$('#dSw0'),b1=$('#dSw1'),bR=$('#dReset'),bar=$('#dBar'),fill=$('#dFill'),
-        stEl=$('#dState'),banner=$('#dBanner'),hDate=$('#dDate'),hLink=$('#dLink'),hLinkT=$('#dLinkT'),hDays=$('#dDays');
-  bL.addEventListener('click',launch);bR.addEventListener('click',reset);
+  const b0=$('#dSw0'),b1=$('#dSw1'),bR=$('#dReset'),
+        banner=$('#dBanner'),hDate=$('#dDate'),hLink=$('#dLink'),hLinkT=$('#dLinkT'),hDays=$('#dDays');
+  // the big launch button: starts the mission, counts 5 to 1 while its colour heats up, then reports the flight
+  const go=$('#dGo'),goT=$('#dGoT'),goS=$('#dGoS'),goF=$('#dGoF');
+  const HEAT=['#c94a2a','#df692c','#ec8b32','#f2ab3a','#f5c842'];   // index = seconds left - 1
+  const reduceM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  go.addEventListener('click',()=>{if(M.phase==='IDLE')launch();else if(M.phase==='COMPLETE'||M.phase==='SAFE'){reset();launch()}});
+  bR.addEventListener('click',reset);
   b0.addEventListener('click',()=>flip('sw0'));b1.addEventListener('click',()=>flip('sw1'));
-  listeners.push(()=>{bL.disabled=M.phase!=='IDLE';b0.setAttribute('aria-pressed',M.sw0);b1.setAttribute('aria-pressed',M.sw1)});
-  let lastBanner='';
+  listeners.push(()=>{b0.setAttribute('aria-pressed',M.sw0);b1.setAttribute('aria-pressed',M.sw1)});
+  let lastBanner='',lastKey='';
+  function goSet(key,mode,t,s,bg,dark){
+    if(key===lastKey)return;const digit=mode==='count'&&key!==lastKey;lastKey=key;
+    go.dataset.mode=mode;goT.textContent=t;goS.textContent=s;go.style.setProperty('--lc',bg);go.classList.toggle('lt',!!dark);
+    go.setAttribute('aria-disabled',mode==='idle'||mode==='done'?'false':'true');
+    if(digit&&!reduceM)goT.animate([{transform:'scale(1.35)',opacity:.4},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.9,.3,1.3)'});
+  }
   return function(now){
-    // timeline: countdown (5 s) + flight (15 s)
-    const tot=CD+FL, t=M.phase==='IDLE'?0:clamp(M.tick,0,tot+TAIL);
-    fill.style.transform=`scaleX(${clamp(t/tot,0,1)})`;
+    const tot=CD+FL;
     const S=M.seen||snapshot(), lost=M.link==='lost';
     // what the laptop believes
     let est=S.f;if(lost){est=clamp(M.f,0,1)} // extrapolated at 100 ticks/s from last telemetry
@@ -75,7 +84,7 @@ function bindControls(){
     hLink.className='link '+(lost?'lost':(now-M.syncAt<2500&&M.syncAt?'sync':''));
     hLinkT.textContent=lost?'FPGA · link inactive':'FPGA · link active';
     let label={IDLE:'Docked at Earth',LOADED:'Plan uploaded',ARMED:'Armed',COUNTDOWN:'Countdown',RUNNING:'In flight',COMPLETE:'Arrived at Mars',SAFE:'Board in SAFE mode'}[lost?'RUNNING':M.phase];
-    stEl.textContent=label;
+
     let b='';
     if(lost)b='<b>Contact lost</b>No telemetry. The dashed path is an estimate only; the board keeps flying.';
     else if(M.syncAt&&now-M.syncAt<4200){
@@ -83,6 +92,19 @@ function bindControls(){
       b='<b>Contact restored</b>'+(ev.length?'While out of contact: '+ev.join('; ')+'.':'Board record matches the estimate.')}
     else if(M.phase==='SAFE'||(M.safe&&M.f>=1))b='<b>No capture burn</b>The board latched SAFE, so the shuttle sails past Mars.';
     if(b!==lastBanner){banner.innerHTML=b;banner.classList.toggle('on',!!b);lastBanner=b}
+    // launch button
+    const ph=M.phase,left=Math.max(0,TRIP-Math.round(clamp(M.f,0,1)*TRIP));
+    goF.style.transform=`scaleX(${ph==='RUNNING'||ph==='COMPLETE'||ph==='SAFE'?clamp(M.f,0,1):0})`;
+    if(ph==='IDLE')goSet('idle','idle','Launch Earth → Mars','5 s countdown, then 15 s of flight','#f5c842');
+    else if(ph==='LOADED')goSet('load','busy','Uploading the 28-byte plan','Laptop to board over serial','#f5c842');
+    else if(ph==='ARMED')goSet('arm','busy','Armed','Plan accepted by the board','#f5c842');
+    else if(ph==='COUNTDOWN'){const n=clamp(Math.ceil((CD-M.tick)/100),1,5);goSet('c'+n,'count','T−'+n,'Launching to Mars',HEAT[n-1],n<=2)}
+    else if(ph==='COMPLETE')goSet('done','done','Arrived at Mars','Capture burn fired · fly again','#e9a94a');
+    else if(ph==='SAFE'||(M.safe&&M.f>=1))goSet('safe','done','SAFE mode','No capture burn · fly again','#c94a2a',true);
+    else if(lost)goSet('lost','fly','Contact lost','The board keeps flying on its own','#3d2d21',true);
+    else if(M.safe)goSet('safe-'+left,'fly','SAFE latched · '+left+' days to Mars','No two copies agree, so no capture burn','#c94a2a',true);
+    else if(M.syncAt&&now-M.syncAt<4200)goSet('sync-'+left,'fly','Contact restored · '+left+' days to Mars','Board record matches the estimate','#e9a94a');
+    else goSet('fly-'+left,'fly','In flight · '+left+' days to Mars',M.f<.1?'Departure burn':'Telemetry live','#e9a94a');
   };
 }
 
