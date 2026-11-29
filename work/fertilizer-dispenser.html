@@ -128,7 +128,7 @@ canvas.bits{position:absolute;left:0;right:0;top:0;bottom:34px;width:100%;height
 
 /* sections */
 section{position:relative;padding:120px 0}
-.sec-head{display:grid;grid-template-columns:180px 1fr;gap:28px;margin-bottom:56px;align-items:start}
+.sec-head{margin-bottom:56px}
 .sec-num{font-family:var(--mono);font-size:var(--fs-label);color:var(--mut);padding-top:14px;display:flex;align-items:center;gap:10px}
 .sec-num:before{content:"";width:28px;height:1px;background:var(--warm)}
 .dark .sec-num:before{background:var(--brass)}
@@ -603,7 +603,6 @@ body:not([data-page=home]) .sec-head h2{margin-top:0}
   .srcclip figcaption span:first-child{display:none}
   .srcclip figcaption{justify-content:flex-end}
   .viewer .hud.tl{display:none}
-  .sec-head{grid-template-columns:1fr;gap:10px}
   .sec-num{padding-top:0}
   .stage-panel,.tabpanel,.research,.fork,.mission{grid-template-columns:1fr}
   .stats{grid-template-columns:repeat(2,1fr)}
@@ -687,10 +686,9 @@ body:not([data-page=home]) .sec-head h2{margin-top:0}
 .gal .main{box-shadow:0 18px 40px -26px rgba(28,18,11,.6)}
 /* ===== where the work starts (Home only) ===== */
 #work{padding:110px 0 30px}
-.work-head{display:grid;grid-template-columns:180px minmax(0,1fr);column-gap:28px;align-items:end;margin-bottom:34px}
-.work-head .tag{grid-row:1 / 3;align-self:start;padding-top:14px;color:var(--ember)}
+.work-head{margin-bottom:34px}
 .work-head h2{font-family:var(--display);font-weight:600;font-size:clamp(40px,5.6vw,72px);line-height:1;letter-spacing:-.035em}
-.work-head p{grid-column:2;margin-top:16px;font-size:var(--fs-lead);color:var(--fg2);max-width:640px}
+.work-head p{margin-top:16px;font-size:var(--fs-lead);color:var(--fg2);max-width:640px}
 .work-idx{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .work-idx a{position:relative;display:flex;flex-direction:column;gap:4px;height:100%;padding:18px 18px 20px;border-radius:14px;background:#1c120b;color:#f4e9d8;text-decoration:none;overflow:hidden;
   box-shadow:0 22px 44px -32px rgba(28,18,11,.8);transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
@@ -704,7 +702,7 @@ body:not([data-page=home]) .sec-head h2{margin-top:0}
 #work+section{margin-top:40px}
 body:not([data-page=home]) #work{display:none}
 @media (max-width:980px){.work-idx{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:640px){.work-head{grid-template-columns:1fr}.work-head .tag{grid-row:auto;padding-top:0;margin-bottom:10px}.work-head p{grid-column:1}.work-idx{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.work-idx{grid-template-columns:1fr 1fr}}
 /* ===== Experience tab: a formal record, no photos ===== */
 #experience{display:none;padding:130px 0 90px}
 [data-page=experience] #experience{display:block}
@@ -878,7 +876,6 @@ body:not([data-page=home]) #work{display:none}
 .cs-back{display:inline-block;margin-bottom:28px;font-family:var(--mono);font-size:var(--fs-label);letter-spacing:.04em;color:var(--mut);text-decoration:none;transition:color .2s}
 .cs-back:hover{color:var(--ember)}
 .cs-head{padding-bottom:30px;border-bottom:1.5px solid var(--fg)}
-.cs-head .tag{padding-top:16px;color:var(--ember)}
 .cs-kick{margin-bottom:12px;font-family:var(--mono);font-size:var(--fs-label);letter-spacing:.04em;color:var(--mut)}
 .cs-head h1{font-family:var(--display);font-weight:600;font-size:clamp(38px,5.4vw,68px);line-height:1.02;letter-spacing:-.035em}
 .cs-deck{margin-top:16px;max-width:58ch;font-size:var(--fs-lead);line-height:1.5;color:var(--fg2)}
@@ -894,16 +891,17 @@ body:not([data-page=home]) #work{display:none}
 .cs-story{margin-top:18px}
 .cs-ch{padding:36px 0;border-bottom:1px solid var(--line2)}
 .cs-ch:last-child{border-bottom:0}
-.cs-n{font-family:var(--display);font-weight:600;font-size:clamp(40px,4.4vw,56px);line-height:.85;letter-spacing:-.045em;color:transparent;-webkit-text-stroke:1.2px var(--ember)}
+.cs-ch,.cs-end{display:block}
+.cs-n{margin-bottom:16px;font-family:var(--display);font-weight:600;font-size:clamp(40px,4.4vw,56px);line-height:.85;letter-spacing:-.045em;color:transparent;-webkit-text-stroke:1.2px var(--ember)}
 .cs-ch h2{font-family:var(--display);font-weight:600;font-size:var(--fs-title);line-height:1.25;letter-spacing:-.015em}
 .cs-ch p{margin-top:12px;max-width:66ch;font-size:var(--fs-body);line-height:1.75;color:var(--fg2)}
 .cs-ch a{color:var(--ember)}
-.cs-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 0 calc(var(--rail) + var(--gut))}
+.cs-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 0}
 .cs-gal figure{margin:0;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
 .cs-gal img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;cursor:zoom-in;transition:transform .5s var(--ease)}
 .cs-gal figure:hover img{transform:scale(1.03)}
 .cs-end{margin-top:44px;padding-top:18px;border-top:1.5px solid var(--fg)}
-.cs-end .tag{padding-top:3px}
+.cs-end .tag{margin-bottom:8px}
 .cs-end p{font-family:var(--mono);font-size:var(--fs-label);line-height:1.8;color:var(--fg2)}
 .cs-end .cta{margin-top:16px}
 .cs-next{position:relative;display:grid;gap:6px;margin-top:56px;padding:28px 76px 30px 28px;border-radius:16px;background:#1c120b;color:#f4e9d8;text-decoration:none;box-shadow:0 26px 50px -34px rgba(28,18,11,.75);transition:transform .35s var(--ease)}
@@ -917,11 +915,9 @@ body:not([data-page=home]) #work{display:none}
 @media (max-width:760px){
   .case{padding-top:96px}
   .cs-row{grid-template-columns:1fr;row-gap:8px}
-  .cs-head .tag{padding-top:0}
   .stats.cs-nums{grid-template-columns:1fr}
   .stats.cs-nums>div{border-left:0;border-top:1px solid #3d2d21}.stats.cs-nums>div:first-child{border-top:0}
   .cs-gal{margin-left:0;grid-template-columns:1fr 1fr}
-  .cs-n{font-size:var(--fs-h3)}
   .cs-next{padding-right:56px}
 }
 </style>
@@ -942,9 +938,8 @@ body:not([data-page=home]) #work{display:none}
 <main class="case" id="top">
  <section class="wrap">
   <a class="cs-back" href="index.html#projects">← All projects</a>
-  <header class="cs-head cs-row">
-   <div class="tag">Case study</div>
-   <div><div class="cs-kick">Embedded · April 2025</div><h1>Autonomous Fertilizer Dispenser</h1><p class="cs-deck">An Arduino car that runs an obstacle course and dispenses from a 3D-printed trailer, and the phantom obstacles that kept stopping it.</p></div>
+  <header class="cs-head">
+   <div class="cs-kick">Embedded · April 2025</div><h1>Autonomous Fertilizer Dispenser</h1><p class="cs-deck">An Arduino car that runs an obstacle course and dispenses from a 3D-printed trailer, and the phantom obstacles that kept stopping it.</p>
   </header>
   <dl class="cs-facts"><div class="cs-row"><dt>Built with</dt><dd>Arduino Uno, C, L298N, an NMOS driver, ultrasonic and IR sensors, AutoCAD, 3D printing</dd></div></dl>
   <div class="stats cs-nums rv"><div><b>5</b><span>motors, 4 drive and 1 dispenser</span></div><div><b>3</b><span>readings to confirm an obstacle</span></div><div><b>20 cm</b><span>stop threshold</span></div></div>
