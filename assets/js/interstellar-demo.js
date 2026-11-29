@@ -548,6 +548,10 @@ function boot(){
     }).catch(e=>{fail('#dl3d',e);fail('#dsolar',e)});
   };
   new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){start();o.disconnect()}},{rootMargin:'900px 0px'}).observe(root);
+  // load and compile the 3D views in idle time after the page loads, so nothing stalls when the section scrolls in
+  const idle=window.requestIdleCallback||(f=>setTimeout(f,1200));
+  const warm=()=>idle(start,{timeout:4000});
+  if(document.readyState==='complete')warm();else addEventListener('load',warm,{once:true});
   reset();
 }
 function fail(sel,e){const b=$(sel);if(b)b.classList.add('nogl');console.warn('3D demo unavailable',e)}
