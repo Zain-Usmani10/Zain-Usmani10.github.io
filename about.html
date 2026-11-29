@@ -734,10 +734,9 @@ body:not([data-page=home]) #work{display:none}
 /* one strict grid: a fixed rail for labels, dates and logos, one measure for the text */
 #experience{--rail:168px;--gut:44px}
 #experience .wrap{max-width:1040px}
-.xp-top,.xp-group,.xp{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);column-gap:var(--gut)}
+.xp-top{display:block}
+.xp-group,.xp{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);column-gap:var(--gut)}
 .xp-top{border-bottom:1.5px solid var(--fg);padding-bottom:30px;margin-bottom:0}
-.xp-top .tag{grid-column:1;grid-row:1;padding-top:12px;color:var(--ember)}
-.xp-top h1,.xp-top p,.xp-top .xp-edu{grid-column:2}
 .xp-top h1{margin:0 0 14px}
 .xp-top p{max-width:62ch}
 .xp-edu{margin-top:24px;padding:14px 0 0;border:0;border-top:1px solid var(--line2);border-radius:0;background:none;font-family:var(--mono);font-size:var(--fs-label);letter-spacing:.02em;line-height:1.7}
@@ -1026,7 +1025,6 @@ body:not([data-page=home]) #work{display:none}
 <section id="experience">
  <div class="wrap">
   <div class="xp-top">
-   <div class="tag">Experience</div>
    <h1>Experience</h1>
    <p>Most of my time goes into building hardware and software. But I believe my technical skills bring no real benefit without the ability to lead and advocate. That is why I pursue both hand in hand.</p>
    <div class="xp-edu"><b>University of Windsor</b> · BASc, Electrical and Computer Engineering, Co-op, Minor in Computer Science · Expected Aug 2028 · GPA 3.7 / 4.0</div>
@@ -1113,7 +1111,7 @@ body:not([data-page=home]) #work{display:none}
     <h3>Freelance Content Writer</h3>
     <div class="xp-org">Prepare For Canada</div>
     <ul>
-     <li>Published 26 articles for newcomers settling in Canada, turning multi-step processes such as the driving test, moving money and valuables, and riding Toronto's TTC into plain step-by-step guides.</li>
+     <li>Published over 100 articles for newcomers settling in Canada, turning multi-step processes such as the driving test, moving money and valuables, and riding Toronto's TTC into plain step-by-step guides.</li>
      <li>Researched each guide against official sources, then edited and published it in WordPress with Yoast SEO.</li>
     </ul>
    </div>

@@ -735,10 +735,9 @@ body:not([data-page=home]) #work{display:none}
 /* one strict grid: a fixed rail for labels, dates and logos, one measure for the text */
 #experience{--rail:168px;--gut:44px}
 #experience .wrap{max-width:1040px}
-.xp-top,.xp-group,.xp{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);column-gap:var(--gut)}
+.xp-top{display:block}
+.xp-group,.xp{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);column-gap:var(--gut)}
 .xp-top{border-bottom:1.5px solid var(--fg);padding-bottom:30px;margin-bottom:0}
-.xp-top .tag{grid-column:1;grid-row:1;padding-top:12px;color:var(--ember)}
-.xp-top h1,.xp-top p,.xp-top .xp-edu{grid-column:2}
 .xp-top h1{margin:0 0 14px}
 .xp-top p{max-width:62ch}
 .xp-edu{margin-top:24px;padding:14px 0 0;border:0;border-top:1px solid var(--line2);border-radius:0;background:none;font-family:var(--mono);font-size:var(--fs-label);letter-spacing:.02em;line-height:1.7}
