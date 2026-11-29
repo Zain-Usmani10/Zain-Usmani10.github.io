@@ -14,14 +14,15 @@ const load=src=>new Promise((res,rej)=>{const s=document.createElement('script')
 let threeP=null;const getThree=()=>threeP||(threeP=load(THREE_URL).then(()=>load(OC_URL)).then(()=>window.THREE));
 
 /* ================= mission model ================= */
-const TRIP=163, D0=Date.UTC(2026,10,15);
-const CD=500, FL=1500, TAIL=300;          // ticks at 100 Hz (flight compressed to 15 s for the page)
+const TRIP=259, D0=Date.UTC(2026,10,15);      // the Earth -> Mars plan: 259 days
+const CD=500, FL=3000, TAIL=300;          // ticks at 100 Hz, the board's fixed mission clock
+const FUEL0=1760979, FUEL_DEP=1179314;   // grams: starting fuel and the departure burn (capture uses the rest)
 const BO_A=.25, BO_B=.85;                 // blackout window, fraction of flight
 const M={phase:'IDLE',start:0,tick:0,f:0,burns:0,copies:[1,1,1],faults:0,safe:false,fuel:1,
-         sw0:false,sw1:false,events:[],seen:null,link:'ok',syncAt:0};
+         sw0:false,sw1:false,events:[],seen:null,link:'ok',syncAt:0,mSeen:false,nSeen:false};
 const listeners=[];
 function snapshot(){return{phase:M.phase,f:M.f,burns:M.burns,faults:M.faults,safe:M.safe,fuel:M.fuel,tick:M.tick}}
-function reset(){Object.assign(M,{phase:'IDLE',start:0,tick:0,f:0,burns:0,copies:[1,1,1],faults:0,safe:false,fuel:1,sw0:false,sw1:false,events:[],link:'ok',syncAt:0});M.seen=snapshot();ui()}
+function reset(){Object.assign(M,{phase:'IDLE',start:0,tick:0,f:0,burns:0,copies:[1,1,1],faults:0,safe:false,fuel:1,sw0:false,sw1:false,events:[],link:'ok',syncAt:0,mSeen:false,nSeen:false});M.seen=snapshot();ui()}
 function launch(){if(M.phase!=='IDLE')return;document.querySelector('#dl3d .orbit-hint')?.classList.add('gone');M.phase='LOADED';M.start=performance.now();M.events=[];ui()}
 function inBlackout(){return M.phase==='RUNNING'&&M.f>BO_A&&M.f<BO_B}
 function step(now){
@@ -47,8 +48,8 @@ function step(now){
 }
 function note(t){M.events.push({t,lost:M.link==='lost'})}
 function flip(which){
-  if(which==='sw0'){M.sw0=!M.sw0;if(M.sw0){M.copies[1]=0;if(['RUNNING','COUNTDOWN','ARMED'].includes(M.phase)){M.faults++;note('SW0: copy B corrupted, outvoted')}}else M.copies[1]=1}
-  if(which==='sw1'){M.sw1=!M.sw1;if(M.sw1){M.copies=[1,0,2];if(M.phase==='RUNNING'&&M.burns<2){M.safe=true;M.faults++;note('SW1: no two copies agree, SAFE latched')}}else M.copies=[1,M.sw0?0:1,1]}
+  if(which==='sw0'){M.sw0=!M.sw0;if(M.sw0){M.mSeen=true;M.copies[1]=0;if(['RUNNING','COUNTDOWN','ARMED'].includes(M.phase)){M.faults++;note('SW0: copy B corrupted, outvoted')}}else M.copies[1]=1}
+  if(which==='sw1'){M.sw1=!M.sw1;if(M.sw1){M.nSeen=true;M.copies=[1,0,2];if(M.phase==='RUNNING'&&M.burns<2){M.safe=true;M.faults++;note('SW1: no two copies agree, SAFE latched')}}else M.copies=[1,M.sw0?0:1,1]}
   ui();
 }
 function ui(){listeners.forEach(f=>f())}
@@ -95,7 +96,7 @@ function bindControls(){
     // launch button
     const ph=M.phase,left=Math.max(0,TRIP-Math.round(clamp(M.f,0,1)*TRIP));
     goF.style.transform=`scaleX(${ph==='RUNNING'||ph==='COMPLETE'||ph==='SAFE'?clamp(M.f,0,1):0})`;
-    if(ph==='IDLE')goSet('idle','idle','Launch Earth → Mars','5 s countdown, then 15 s of flight','#f5c842');
+    if(ph==='IDLE')goSet('idle','idle','Launch Earth → Mars','5 s countdown, then 30 s of flight','#f5c842');
     else if(ph==='LOADED')goSet('load','busy','Uploading the 28-byte plan','Laptop to board over serial','#f5c842');
     else if(ph==='ARMED')goSet('arm','busy','Armed','Plan accepted by the board','#f5c842');
     else if(ph==='COUNTDOWN'){const n=clamp(Math.ceil((CD-M.tick)/100),1,5);goSet('c'+n,'count','T−'+n,'Launching to Mars',HEAT[n-1],n<=2)}
@@ -108,82 +109,249 @@ function bindControls(){
   };
 }
 
-/* ================= FPGA VGA cockpit (320x240, 12-bit palette, 5x7 font) ================= */
-const FONT={'A':[14,17,17,31,17,17,17],'B':[30,17,17,30,17,17,30],'C':[14,17,16,16,16,17,14],'D':[30,17,17,17,17,17,30],'E':[31,16,16,30,16,16,31],'F':[31,16,16,30,16,16,16],'G':[14,17,16,23,17,17,15],'H':[17,17,17,31,17,17,17],'I':[14,4,4,4,4,4,14],'J':[7,2,2,2,2,18,12],'K':[17,18,20,24,20,18,17],'L':[16,16,16,16,16,16,31],'M':[17,27,21,21,17,17,17],'N':[17,17,25,21,19,17,17],'O':[14,17,17,17,17,17,14],'P':[30,17,17,30,16,16,16],'Q':[14,17,17,17,21,18,13],'R':[30,17,17,30,20,18,17],'S':[15,16,16,14,1,1,30],'T':[31,4,4,4,4,4,4],'U':[17,17,17,17,17,17,14],'V':[17,17,17,17,17,10,4],'W':[17,17,17,21,21,21,10],'X':[17,17,10,4,10,17,17],'Y':[17,17,17,10,4,4,4],'Z':[31,1,2,4,8,16,31],
- '0':[14,17,19,21,25,17,14],'1':[4,12,4,4,4,4,14],'2':[14,17,1,2,4,8,31],'3':[31,2,4,2,1,17,14],'4':[2,6,10,18,31,2,2],'5':[31,16,30,1,1,17,14],'6':[6,8,16,30,17,17,14],'7':[31,1,2,4,8,8,8],'8':[14,17,17,14,17,17,14],'9':[14,17,17,15,1,2,12],
- ':':[0,12,12,0,12,12,0],'-':[0,0,0,31,0,0,0],'.':[0,0,0,0,0,12,12],'/':[0,1,2,4,8,16,0],'+':[0,4,4,31,4,4,0],'>':[8,4,2,1,2,4,8],' ':[0,0,0,0,0,0,0]};
-function vga(cv){
-  const c=cv.getContext('2d'),W=320,H=240;
-  const C={bg:'#000',sky1:'#001',sky2:'#002',sky3:'#113',line:'#0bf',text:'#8fe',dim:'#077',strut:'#88a',hdr:'#fff',
-           p1:'#055',p2:'#077',p3:'#0aa',p4:'#0cc',m1:'#610',m2:'#a30',m3:'#d63',m4:'#f96',dash:'#003',ok:'#0f6',bad:'#f33',warn:'#fd0',grey:'#888'};
-  const txt=(s,x,y,col,sc=1)=>{c.fillStyle=col;let cx=x;for(const ch of s){const g=FONT[ch]||FONT[' '];
-      for(let r=0;r<7;r++)for(let b=0;b<5;b++)if(g[r]>>(4-b)&1)c.fillRect(cx+b*sc,y+r*sc,sc,sc);cx+=6*sc}};
-  const rnd=(i)=>{const x=Math.sin(i*127.1)*43758.5453;return x-Math.floor(x)};
-  const stars=Array.from({length:70},(_,i)=>[rnd(i)*W,16+rnd(i+99)*150,rnd(i+7)]);
-  function planet(cy,r,cols,dots){
-    for(let k=0;k<cols.length;k++){c.fillStyle=cols[k];c.beginPath();c.arc(160,cy,r-k*7,Math.PI,2*Math.PI);c.fill()}
-    c.fillStyle='#bff';
-    if(dots)for(let row=0;row<6;row++){const yy=cy-r+10+row*9;for(let x=0;x<W;x+=12+row*2){const dx=x-160,inside=dx*dx+(yy-cy)*(yy-cy)<(r-4)*(r-4);if(inside)c.fillRect(x+(row%2)*6,yy,1,1)}}
-    c.strokeStyle=cols===MARS?'#fb8':'#5ff';c.lineWidth=1;c.beginPath();c.arc(160,cy,r,Math.PI*1.04,Math.PI*1.96);c.stroke();
+/* ================= FPGA VGA cockpit =================
+   A pixel-for-pixel port of the board's RTL (Interstellar app/hardware/fpga/rtl):
+   vga_cockpit.v, vga_stars.v, vga_text.v and vga_font.v. 640 x 480, 4 bits per colour.
+   Same board values in, same per-frame registers, same star random numbers, same pixels out.
+   Board clock 50 MHz, 800 x 525 pixel clocks of 2 cycles = 840,000 cycles (16.8 ms) per frame. */
+/*VGA-CORE-START*/
+function cockpitCore(NSTARS){
+  const W=640,H=480,FRAME_CLKS=840000,TICK_CLKS=768003;   // star pass starts 2 clocks after frame_tick (x 0, y 480)
+  // ---- vga_font.v (from tools/gen_vga_tables.py)
+  const ORDER='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ -:.';
+  const GL=['.###. #...# #..## #.#.# ##..# #...# .###.','..#.. .##.. ..#.. ..#.. ..#.. ..#.. .###.','.###. #...# ....# ...#. ..#.. .#... #####',
+   '##### ...#. ..#.. ...#. ....# #...# .###.','...#. ..##. .#.#. #..#. ##### ...#. ...#.','##### #.... ####. ....# ....# #...# .###.',
+   '..##. .#... #.... ####. #...# #...# .###.','##### ....# ...#. ..#.. .#... .#... .#...','.###. #...# #...# .###. #...# #...# .###.',
+   '.###. #...# #...# .#### ....# ...#. .##..','.###. #...# #...# ##### #...# #...# #...#','####. #...# #...# ####. #...# #...# ####.',
+   '.###. #...# #.... #.... #.... #...# .###.','####. #...# #...# #...# #...# #...# ####.','##### #.... #.... ####. #.... #.... #####',
+   '##### #.... #.... ####. #.... #.... #....','.###. #...# #.... #.### #...# #...# .####','#...# #...# #...# ##### #...# #...# #...#',
+   '.###. ..#.. ..#.. ..#.. ..#.. ..#.. .###.','..### ...#. ...#. ...#. ...#. #..#. .##..','#...# #..#. #.#.. ##... #.#.. #..#. #...#',
+   '#.... #.... #.... #.... #.... #.... #####','#...# ##.## #.#.# #.#.# #...# #...# #...#','#...# ##..# #.#.# #..## #...# #...# #...#',
+   '.###. #...# #...# #...# #...# #...# .###.','####. #...# #...# ####. #.... #.... #....','.###. #...# #...# #...# #.#.# #..#. .##.#',
+   '####. #...# #...# ####. #.#.. #..#. #...#','.#### #.... #.... .###. ....# ....# ####.','##### ..#.. ..#.. ..#.. ..#.. ..#.. ..#..',
+   '#...# #...# #...# #...# #...# #...# .###.','#...# #...# #...# #...# #...# .#.#. ..#..','#...# #...# #...# #.#.# #.#.# ##.## #...#',
+   '#...# #...# .#.#. ..#.. .#.#. #...# #...#','#...# #...# .#.#. ..#.. ..#.. ..#.. ..#..','##### ....# ...#. ..#.. .#... #.... #####',
+   '..... ..... ..... ..... ..... ..... .....','..... ..... ..... .###. ..... ..... .....','..... ..#.. ..#.. ..... ..#.. ..#.. .....',
+   '..... ..... ..... ..... ..... .##.. .##..'];
+  const FB=new Uint8Array(64*8);
+  GL.forEach((g,c)=>g.split(' ').forEach((r,y)=>{FB[c*8+y]=parseInt(r.replace(/#/g,'1').replace(/\./g,'0'),2)}));
+  // ---- vga_text.v: 40 x 30 cells of 16 x 16 pixels; codes 44-55 are live digits
+  const LIVE='abcdefghijkl',code=ch=>LIVE.includes(ch)?44+LIVE.indexOf(ch):ORDER.indexOf(ch);
+  const NAMES=['DOCKED','DOCKED','DOCKED - ARMED','COUNTDOWN','LIFTOFF','CRUISE','ARRIVAL','ARRIVED','SAFE MODE','ABORTED'];
+  const FUEL='FUEL efghi KG';
+  const DASH=[['STATUS  IDLE','NO PLAN LOADED'],['STATUS  LOADED','TRIP abcd DAYS',FUEL],['STATUS  ARMED','TRIP abcd DAYS',FUEL],
+   ['T-MINUS  jk.l','TRIP abcd DAYS',FUEL],['DEPARTURE BURN','DAYS LEFT abcd',FUEL],['CRUISE','DAYS LEFT abcd',FUEL],
+   ['APPROACH','DAYS LEFT abcd',FUEL],['CAPTURE DONE','DAYS LEFT abcd',FUEL],['SAFE MODE','DAYS LEFT abcd',FUEL],['ABORTED','DAYS LEFT abcd',FUEL]];
+  const BANNER=['','NO LINK - AUTONOMOUS','FAULT - SAFE MODE','MISSION ABORTED'],LINK=['NO STATION YET','LINK OK','LINK LOST'];
+  const PAGE=new Uint8Array(10*30*40).fill(255),BAN=new Uint8Array(4*40).fill(255),LNK=new Uint8Array(3*40).fill(255);
+  const put=(arr,base,col,s)=>{for(let i=0;i<s.length;i++)if(s[i]!==' ')arr[base+col+i]=code(s[i])};
+  for(let p=0;p<10;p++){const b=p*1200;put(PAGE,b+40,2,NAMES[p]);put(PAGE,b+40,22,'INTERSTELLAR');put(PAGE,b+24*40,3,'FUEL');
+    DASH[p].forEach((l,i)=>put(PAGE,b+(24+i)*40,13,l))}
+  for(let k=1;k<4;k++)put(BAN,k*40,20-(BANNER[k].length>>1),BANNER[k]);
+  for(let k=0;k<3;k++)put(LNK,k*40,13,LINK[k]);
+  // ---- 12-bit colour to canvas pixels
+  const PAL=new Uint32Array(4096);
+  for(let c=0;c<4096;c++)PAL[c]=(0xFF000000|((c&15)*17)<<16|(((c>>4)&15)*17)<<8|((c>>8)*17))>>>0;
+  const STC=[0x888,0x24F,0x24F,0x0F0,0xFA0,0xFFF,0xF00,0x000];
+  // ---- vga_stars.v random numbers: 32-bit LFSR stepped every 50 MHz clock, jumped with GF(2) matrices
+  const lstep=v=>((v<<1)|(((v>>>31)^(v>>>21)^(v>>>1)^v)&1))>>>0;
+  const mat=f=>{const m=new Uint32Array(32);for(let i=0;i<32;i++)m[i]=f((1<<i)>>>0);return m};
+  const app=(m,v)=>{let r=0;for(let i=0;v;i++,v>>>=1)if(v&1)r^=m[i];return r>>>0};
+  const pow=(m,n)=>{let r=mat(v=>v);while(n){if(n&1){const a=r;r=mat(v=>app(a,app(m,v)))}const b=m;m=mat(v=>app(b,app(b,v)));n=Math.floor(n/2)}return r};
+  const S=mat(lstep),S2=pow(S,2),SF=pow(S,FRAME_CLKS);
+  let Lk=app(pow(S,TICK_CLKS),0xC0FFEE01);
+  const fx=new Int32Array(NSTARS),fy=new Int32Array(NSTARS),ox=new Int16Array(NSTARS),oy=new Int16Array(NSTARS),
+        mx=new Int16Array(NSTARS),my=new Int16Array(NSTARS);
+  let first=true;
+  // ---- per-frame registers (reset values)
+  const R={fc:0,rand:0xACE1,scene:0,arrivedQ:0,el:0,cd:0,at:0,fuelStart:0,fuelSh:0,lvl:0,
+           page:0,ban:0,link:0,lf:0,ls:0,abortQ:0,prog:0,acc:0,histN:0,hist:new Uint8Array(64)};
+  const fshift=v=>{const top=v?31-Math.clz32(v):0;return top>5?top-5:0};
+  function cfg(){
+    const sc=R.scene,lt=R.el>>1,drop=(sc===2?lt>>1:0)+(sc===2&&lt<180?R.rand&3:0);
+    let speed=0,ccx=320,ccy=210,cr=0,ground=false;
+    if(sc<=1){ccy=1150;cr=900;ground=true}
+    else if(sc===2){ccy=1150+drop;cr=900;ground=true;speed=lt<150?0:1}
+    else if(sc===3){speed=2;ccx=430;ccy=170;cr=10}
+    else if(sc===4)speed=3;
+    else if(sc===5){speed=R.arrivedQ?0:1;cr=20+(R.at>>1)}
+    else cr=120;
+    return {sc,lt,drop,speed,ccx,ccy,cr,ground};
   }
-  const EARTH=[C.p1,C.p2,C.p3,C.p2],MARS=[C.m1,C.m2,C.m3,C.m2];
-  return function draw(now){
-    const ph=M.phase,f=clamp(M.f,0,1.2),t=now/1000;
-    c.fillStyle=C.bg;c.fillRect(0,0,W,H);
-    // sky bands (dithered 12-bit look)
-    for(let y=16;y<170;y++){c.fillStyle=y<70?C.sky1:y<120?C.sky2:C.sky3;c.fillRect(0,y,W,1)}
-    // stars: stream outward in flight
-    const v=ph==='RUNNING'?1:ph==='SAFE'?0.5:0;
-    c.fillStyle='#fff';
-    for(const s of stars){let y=s[1];if(v){y=16+((s[1]-16)+t*40*(.4+s[2])*v)%154}c.fillRect(s[0]|0,y|0,1,s[2]>.8&&v?2:1)}
-    // planets: Earth sinks after launch, Mars rises near arrival
-    const alt=ph==='COUNTDOWN'||ph==='IDLE'||ph==='LOADED'||ph==='ARMED'?0:clamp(f/.2,0,1);
-    if(alt<1)planet(330+alt*190,190,EARTH,true);
-    if(f>.78){const k=clamp((f-.78)/.22,0,1);const pastX=M.safe?clamp((f-1)/.2,0,1)*260:0;
-      c.save();c.translate(-pastX,0);planet(440-k*160,170,MARS,false);c.restore()}
-    // launch tower + shuttle on pad
-    const lift=ph==='COUNTDOWN'?0:alt;
-    if(alt<1){const gy=158+alt*190;
-      c.fillStyle=C.strut;c.fillRect(176,gy-58,2,58);for(let y=gy-58;y<gy;y+=6){c.fillRect(176,y,10,1)}c.fillRect(186,gy-58,1,58);
-      c.fillRect(150,gy-40,26,2);}
-    if(ph!=='COMPLETE'&&ph!=='SAFE'){const sy=158-lift*120-(ph==='RUNNING'?(f*400):0);
-      if(sy>8){c.fillStyle='#ddd';c.fillRect(160,sy-26,6,22);c.fillStyle='#fff';c.fillRect(161,sy-31,4,5);c.fillRect(162,sy-34,2,3);
-        c.fillStyle='#e73';c.fillRect(160,sy-10,6,2);c.fillStyle=C.grey;c.fillRect(157,sy-6,3,4);c.fillRect(166,sy-6,3,4);
-        if(ph==='RUNNING'&&f<.08||ph==='COUNTDOWN'&&M.tick>CD-40){c.fillStyle=(t*20|0)%2?'#fd0':'#f80';c.fillRect(161,sy-4,4,6+((t*30|0)%3))}}}
-    if(ph==='COMPLETE'){const a=t*1.2;c.fillStyle='#fff';c.fillRect(160+Math.cos(a)*70|0,250-90-10+Math.sin(a)*12|0,3,2)}
-    // window struts
-    c.strokeStyle=C.strut;c.lineWidth=3;c.beginPath();c.moveTo(70,16);c.lineTo(46,170);c.moveTo(250,16);c.lineTo(274,170);c.stroke();
-    // header
-    c.fillStyle=C.bg;c.fillRect(0,0,W,16);
-    const lost=M.link==='lost';
-    const hdr={IDLE:'DOCKED',LOADED:'PLAN LOADED',ARMED:'ARMED',COUNTDOWN:'COUNTDOWN',RUNNING:'IN FLIGHT',COMPLETE:'CAPTURED',SAFE:'SAFE MODE'}[ph];
-    txt(hdr,6,5,M.safe?C.warn:C.hdr);txt('INTERSTELLAR',196,5,C.hdr);
-    c.fillStyle=M.faults?(M.safe?C.bad:C.warn):C.grey;c.fillRect(276,4,8,8);
-    c.fillStyle=lost?'#300':C.ok;c.fillRect(290,4,8,8);if(lost){c.fillStyle=C.bad;c.fillRect(291,5,6,6);c.fillStyle='#300';c.fillRect(292,6,4,4)}
-    c.fillStyle=C.line;c.fillRect(0,16,W,1);
-    // dashboard
-    c.fillStyle=C.dash;c.fillRect(0,170,W,70);c.fillStyle=C.line;c.fillRect(0,170,W,1);
-    const box=(x,y,w,h)=>{c.strokeStyle=C.line;c.lineWidth=1;c.strokeRect(x+.5,y+.5,w,h)};
-    box(6,178,74,54);txt('FUEL',12,183,C.text);
-    const cells=Math.round(M.fuel*24);for(let i=0;i<24;i++){const cx=12+(i%8)*8,cy=196+Math.floor(i/8)*10;c.fillStyle=i<cells?C.line:'#012';c.fillRect(cx,cy,6,7)}
-    box(88,178,146,54);
-    const st={IDLE:'IDLE',LOADED:'LOADED',ARMED:'ARMED',COUNTDOWN:'ARMED',RUNNING:'RUNNING',COMPLETE:'COMPLETE',SAFE:'SAFE'}[ph];
-    txt('STATUS '+st,94,184,M.safe?C.warn:C.text);
-    let l2='NO PLAN LOADED';
-    if(ph==='LOADED'||ph==='ARMED')l2='PLAN 28 BYTES OK';
-    if(ph==='COUNTDOWN')l2='T-'+Math.max(0,Math.ceil((CD-M.tick)/100));
-    if(ph==='RUNNING'||ph==='SAFE'){const d=TRIP-Math.floor(clamp(M.f,0,1)*TRIP);l2='DAYS '+String(d).padStart(3,'0')+' BURNS '+M.burns}
-    if(ph==='COMPLETE')l2='ARRIVED DAYS 000';
-    txt(l2,94,198,C.text);
-    txt(lost?'LINK LOST':'LINK OK',94,212,lost?C.warn:C.text);
-    if(M.faults)txt('FAULTS '+M.faults,170,212,M.safe?C.bad:C.warn);
-    box(242,178,72,54);
-    // TMR copies A B C
-    ['A','B','C'].forEach((n,i)=>{const ok=M.sw1?false:M.copies[i]===1;c.fillStyle=M.sw1?(i===0?C.ok:C.bad):ok?C.ok:C.bad;c.fillRect(248+i*22,184,16,8);txt(n,253+i*22,194,C.dim)});
-    // burn record
-    c.fillStyle=M.burns>=1?C.warn:'#012';c.fillRect(248,206,30,6);c.fillStyle=M.burns>=2?C.warn:'#012';c.fillRect(282,206,26,6);
-    // tick counter in binary (12 LSBs)
-    const tk=M.phase==='IDLE'?0:M.tick;for(let b=0;b<12;b++){c.fillStyle=(tk>>(11-b))&1?C.line:'#012';c.fillRect(248+b*5,220,4,6)}
+  // trip progress lamps and fuel history: once per mission tick
+  function tick(I,t){
+    const docked=I.state<=2;
+    if(!I.dep){R.prog=0;R.acc=0}
+    else if(I.cap)R.prog=16;
+    else if(I.state===3){if(R.acc+1>=(I.tripTicks>>>4)){R.acc=0;if(R.prog!==16)R.prog++}else R.acc++}
+    if(docked)R.histN=0;
+    else if(I.state===3&&(t&127)===1&&R.histN!==64){R.hist[R.histN]=R.lvl;R.histN++}
+  }
+  // the resets in that block act on every clock, not only on ticks
+  function hold(I){if(!I.dep){R.prog=0;R.acc=0}else if(I.cap)R.prog=16;if(I.state<=2)R.histN=0}
+  // frame_tick (x 0, y 480): every register takes its next value from the old ones, then the star pass
+  function frame(I){
+    const docked=I.state<=2,arrived=I.cap||I.state===5,sc=R.scene;
+    const next=docked?0:(I.state===4||I.state===6)?7:arrived?5:!I.dep?1:R.el<720?2:R.prog>=14?5:(R.prog>=4&&R.prog<12)?4:3;
+    const page=[0,1,2,-1,8,-1,9][I.state];
+    R.page=page>=0?page:arrived?7:sc===1?3:sc===2?4:sc===5?6:5;
+    R.ban=I.state===4?2:I.state===6?3:I.lost?1:0;
+    R.link=I.lost?2:I.linkSeen?1:0;
+    R.lf=(I.rxSeen<<5)|(I.nSeen<<4)|(I.mSeen<<3)|((I.state===6)<<2)|((I.state===4)<<1)|(+I.lost);
+    R.ls=(I.daysValid<<7)|(I.session<<6)|((I.state===5)<<5)|(I.cap<<4)|(I.dep<<3)|((I.state===3)<<2)|
+         ((I.state===2||I.state===3||I.state===5)<<1)|(+(I.state!==0));
+    R.abortQ=I.state===6;
+    R.at=sc!==5?0:R.at!==359?R.at+1:359;
+    R.fc=(R.fc+1)&255;R.scene=next;R.arrivedQ=+arrived;
+    const r=R.rand;R.rand=((r<<1)&0xFFFF)|(((r>>15)^(r>>13)^(r>>12)^(r>>10))&1);
+    const since=(I.tick-I.depTick)>>>0,until=(I.depTick-I.tick)>>>0;
+    R.el=!I.dep?0:since>1023?1023:since;
+    R.cd=(I.dep||I.tick>=I.depTick)?0:until>9999?9999:until;
+    const sh=R.fuelSh;
+    if(I.state===1||I.state===2){R.fuelSh=fshift(R.fuelStart);R.fuelStart=I.fuel}else R.fuelSh=fshift(R.fuelStart);
+    const fs=I.fuel>>>sh;R.lvl=fs>63?63:fs;
+    // stars: one pass, 2 clocks per star
+    const speed=cfg().speed,wide=first||speed===0,k=speed===1?6:speed===2?5:3;
+    let L=Lk;
+    for(let g=0;g<NSTARS;g++){
+      const cx=fx[g],cy=fy[g],sx=speed?cx>>k:0,sy=speed?cy>>k:0,nx=cx+sx,ny=cy+sy;
+      const cxi=cx>>6,cyi=cy>>6,nxi=nx>>6,nyi=ny>>6;
+      const gone=nxi>318||nxi<-319||nyi>238||nyi<-239||(cx===0&&cy===0);
+      if(gone||first){
+        const ex=wide?(L&511)-256:(L&127)-64,ey=wide?((L>>>11)&511)-256:((L>>>11)&127)-64;
+        fx[g]=ex*64;fy[g]=ey*64;ox[g]=mx[g]=ex;oy[g]=my[g]=ey;
+      }else{fx[g]=nx;fy[g]=ny;ox[g]=cxi;oy[g]=cyi;mx[g]=(cxi+nxi)>>1;my[g]=(cyi+nyi)>>1}
+      L=app(S2,L);
+    }
+    first=false;Lk=app(SF,Lk);
+  }
+  // skip frames without moving the stars (tab was hidden); keeps the random numbers on the board's clock
+  function skip(n){for(let i=0;i<n;i++)Lk=app(SF,Lk)}
+  const LV=new Uint8Array(W*H),G=new Uint8Array(30*40);
+  const dot=(px,py,v)=>{const x=px+320,y=py+240;if(x>=0&&x<W&&y>=0&&y<H){const i=y*W+x;if(LV[i]<v)LV[i]=v}};
+  const dot2=(hx,hy,v)=>{dot(hx*2,hy*2,v);dot(hx*2+1,hy*2,v);dot(hx*2,hy*2+1,v);dot(hx*2+1,hy*2+1,v)};
+  // one visible frame, worked out pixel by pixel as vga_cockpit.v step 2 does
+  function render(I,buf){
+    const {sc,lt,drop,speed,ccx,ccy,cr,ground}=cfg();
+    LV.fill(0);
+    for(let g=0;g<NSTARS;g++){
+      const sx=fx[g]>>6,sy=fy[g]>>6,far=sx>96||sx<-96||sy>96||sy<-96;
+      if(far)dot2(sx>>1,sy>>1,3);else dot(sx,sy,2);
+      if(speed===3){dot2(mx[g]>>1,my[g]>>1,1);dot2(ox[g]>>1,oy[g]>>1,1)}
+    }
+    // the words, with live digits filled in
+    const dv=Math.min(I.days>>>0,9999),fk=Math.floor(Math.min(I.fuel>>>0,99999999)/1000),cdv=R.cd;
+    const D=[(dv/1000|0)%10,(dv/100|0)%10,(dv/10|0)%10,dv%10],F=[(fk/10000|0)%10,(fk/1000|0)%10,(fk/100|0)%10,(fk/10|0)%10,fk%10],
+          T=[(cdv/1000|0)%10,(cdv/100|0)%10,(cdv/10|0)%10];
+    for(let r=0;r<30;r++)for(let c=0;c<40;c++){
+      let v=r===5?BAN[R.ban*40+c]:r===27?LNK[R.link*40+c]:PAGE[R.page*1200+r*40+c];
+      if(v>=44&&v<=47)v=I.daysValid?D[v-44]:37;else if(v>=48&&v<=52)v=F[v-48];else if(v>=53&&v<=55)v=T[v-53];
+      G[r*40+c]=v;
+    }
+    const towerScene=sc<=2,retScene=sc>=3&&sc<=5,fc4=(R.fc>>4)&1,rb4=(R.rand>>4)&1;
+    const glowOn=(sc===1&&R.cd<=200)||(sc===2&&lt<240),fade=sc===2?(lt>>6)&7:0;
+    const r2=cr*cr,rr=(cr+5)*(cr+5),r3x=3*cr,r2x=2*cr,half=cr>>1;
+    const prog=R.prog,histN=R.histN,hist=R.hist,lvl=R.lvl,lf=R.lf,ls=R.ls,ban=R.ban;
+    let i=0;
+    for(let y=0;y<H;y++){
+      const top=y<40,dash=y>=360,y4=y>>2,sl=150-y4,sr=490+y4,trow=(y>>1)&7,grow=(y>>4)*40;
+      const dy=y-ccy,dyy=dy*dy,dy4=(dy*4)&0x3FFF;   // {dy,2'b00} is unsigned: zero-extended, never negative (as on the board)
+      const band=(dy4>-r3x)^(dy4>-r2x)^(dy4>-cr)^(dy4>0)^(dy4>cr)^(dy4>r2x)^(dy4>r3x),equ=dy4>-cr&&dy4<cr;
+      const skyC=towerScene?(((towerScene&&(y&256)&&fade===0)?1:0)<<4)|((1+((y>>6)&7))>>fade):0;
+      const gr=y>=280?((((y-280)>>2)&15)+rb4)&15:0,glow=!glowOn?0:sc===1?gr>>1:gr;
+      const gy=(y-drop)&1023,ady=Math.abs(y-200);
+      const banRow=ban!==0&&y>=72&&y<104,alertRow=sc===7&&fc4&&((y>=42&&y<48)||(y>=352&&y<358));
+      const scrY=y>=376&&y<456,yEdge=y===376||y===455,gRow=y>=384&&y<448,gh=448-y,y15=y&15,lrow=(y>>4)&3,ly=(y>>4)&7;
+      for(let x=0;x<W;x++,i++){
+        let txt=0;const cd=G[grow+(x>>4)];
+        if(cd!==255&&trow!==7){const f=(x>>1)&7;if(f>=1&&f<=5)txt=(FB[cd*8+trow]>>(5-f))&1}
+        const inL=x+10>=sl&&x<sl+10,inR=x+10>=sr&&x<sr+10;
+        let c;
+        if(!top&&!dash&&!inL&&!inR){
+          c=skyC;const lv=LV[i];if(lv===2)c=0x99A;else if(lv===3)c=0xFFF;else if(lv===1)c=0x7AF;
+          if(towerScene){
+            if(x>=392&&x<424&&y>=130+drop)c=((x&7)===0||(gy&7)===0||(x&31)===(gy&31))?0x667:0x112;
+            if(x>=336&&x<392&&y>=150+drop&&y<158+drop)c=0x556;
+            if(fc4&&x>=404&&x<412&&y>=120+drop&&y<130+drop)c=0xF22;
+          }
+          if(cr){
+            const dx=x-ccx,d2=(dx*dx+dyy)&0xFFFFFF;
+            if(d2>=r2&&d2<rr)c=ground?0x37C:0x46A;
+            else if(d2<r2){
+              if(ground){
+                const cm=((dx>>2)&255)^((((dy>>2)&31)<<3)|((dy>>7)&7))^((((dx>>2)&7)<<5)|((dx>>5)&31));
+                c=(cm&63)===17?0xFD6:(((r2-d2)>>15)&1)?0x143:0x132;
+              }else if(dx+dy>half)c=equ?0x321:0x210;
+              else c=equ?(band?0xDA6:0xC84):(band?0xA63:0x974);
+            }
+          }
+          if(glow){if(glow>(c>>8))c=(c&0x0FF)|(glow<<8);if((glow>>1)>((c>>4)&15))c=(c&0xF0F)|((glow>>1)<<4)}
+          if(retScene){const adx=Math.abs(x-320);
+            if((y===200&&adx>=14&&adx<44)||(x===320&&ady>=14&&ady<44)||(adx===80&&ady>=60&&ady<=80)||(ady===80&&adx>=60&&adx<=80))c=0x0CC}
+          if(alertRow)c=R.abortQ?0xF00:0xFA0;
+          if(banRow&&x>=128&&x<512){c=ban===2?(fc4?0x850:0x420):(fc4?0xA00:0x300);if(txt)c=0xFFF}
+        }else if(txt)c=top?0xFFF:0x0FC;
+        else if(y>=12&&y<28&&x>=592&&x<608)c=STC[I.state];
+        else if(y>=12&&y<28&&x>=616&&x<632)c=I.lost?(I.blink?0xF00:0x300):0x0C0;
+        else{
+          const sC=scrY&&x>=200&&x<440,sL=scrY&&x>=40&&x<184,sR=scrY&&x>=456&&x<600;
+          if((sC&&(x===200||x===439||yEdge))||(sL&&(x===40||x===183||yEdge))||(sR&&(x===456||x===599||yEdge)))c=0x0AA;
+          else{
+            const gIn=sL&&x>=48&&x<176&&gRow;let gCol=false,gCap=false,gNow=false,gGrid=false;
+            if(gIn){const col=(x-48)>>1,hv=hist[col];gCol=col<histN&&gh<=hv;gCap=gCol&&gh+2>hv;gNow=lvl!==0&&gh===lvl&&(x&4)!==0;
+              gGrid=y15===0||(x&31)===16}
+            const x15=x&15,lIn=sR&&x>=464&&x<592&&gRow&&x15>=3&&x15<=12&&y15>=3&&y15<=12;
+            let lOn=false;
+            if(lIn){const lc=(((x>>4)&7)-5)&7;lOn=lrow===0?(lf>>lc)&1:lrow===1?(ls>>lc)&1:((((lrow&1)<<3)|lc)<prog)}
+            if(gCap||gNow)c=0xFB0;
+            else if(gCol)c=0x075;
+            else if(gGrid)c=0x033;
+            else if(lIn&&lOn)c=ly===0?0xE22:ly===1?0xEA0:0x0C4;
+            else if(lIn)c=0x122;
+            else if(sC||sL||sR)c=0x011;
+            else if((dash&&y<363)||(top&&y>=38))c=0x0AC;
+            else if(!top&&!dash&&(x===sl-10||x===sl-9||x===sr+9||x===sr+8||x===sl+9||x===sr-10))c=0x667;
+            else c=0x223;
+          }
+        }
+        buf[i]=c;
+      }
+    }
+  }
+  return {W,H,R,PAL,frame,tick,hold,skip,render};
+}
+/*VGA-CORE-END*/
+
+// The board's inputs to vga_cockpit.v, from the mission model
+function boardIn(blink){
+  const dep=M.burns>=1,cap=M.burns>=2;
+  let state={IDLE:0,LOADED:1,ARMED:2,COUNTDOWN:3,RUNNING:3,COMPLETE:5,SAFE:4}[M.phase];
+  if(M.safe&&state===3)state=4;                               // no majority while flying: SAFE latches at once
+  const tick=state<=2?0:clamp(M.tick,0,cap?CD+FL:CD+FL+TAIL); // the clock stops at capture, or at end_tick
+  const fuel=state===0?0:cap?0:dep?FUEL0-FUEL_DEP:FUEL0;
+  const days=TRIP-Math.floor(clamp(tick-CD,0,FL)*TRIP/FL);    // trip_clock.v
+  return {state,dep:+dep,cap:+cap,tick,depTick:CD,tripTicks:FL,daysValid:+(state!==0),days,fuel,
+          linkSeen:1,lost:M.link==='lost',session:1,mSeen:+M.mSeen,nSeen:+M.nSeen,rxSeen:0,blink};
+}
+function vga(cv){
+  const core=cockpitCore(48),ctx=cv.getContext('2d'),img=ctx.createImageData(640,480),
+        out=new Uint32Array(img.data.buffer),buf=new Uint16Array(640*480),PAL=core.PAL;
+  const FRAME_MS=16.8;                       // 840,000 clocks at 50 MHz
+  let t0=0,done=0,drawn=-1,lastTick=-1;      // done = frame_ticks so far since the board powered on
+  return function(now){
+    if(!t0)t0=now;
+    const f=Math.floor((now-t0)/FRAME_MS);
+    if(f===drawn)return;
+    if(f-done>90){core.skip(f-done-90);done=f-90}   // tab was hidden: jump ahead
+    const I=boardIn(Math.floor(f*840000/25e6)&1);   // heartbeat: toggles every 50 ticks of the free 100 Hz clock
+    core.hold(I);
+    if(I.tick<lastTick)lastTick=-1;
+    for(let t=Math.max(lastTick+1,I.tick-400);t<=I.tick;t++)core.tick(I,t);
+    lastTick=I.tick;
+    while(done<f){core.frame(I);done++}
+    core.render(I,buf);
+    for(let i=0;i<buf.length;i++)out[i]=PAL[buf[i]];
+    ctx.putImageData(img,0,0);drawn=f;
   };
 }
 
