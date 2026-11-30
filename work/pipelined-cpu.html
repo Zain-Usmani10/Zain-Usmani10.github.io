@@ -395,6 +395,9 @@ section>.wrap,.hero>.wrap{position:relative;z-index:1}
 /* the hero hint turns a few times and then rests; a solid backing instead of a live blur over the moving cloud */
 #viewer .orbit-hint,#viewer .orbit-hint .spin,#viewer .orbit-hint .mer{animation-iteration-count:3}
 #viewer .orbit-hint span{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(20,12,8,.74)}
+#viewer .orbit-hint{left:auto;right:16px;top:14px;transform:none}
+#viewer .orbit-hint svg{display:none}
+#viewer .orbit-hint.gone{transform:none}
 @keyframes hintspin{to{transform:rotate(360deg)}}
 @keyframes hintmer{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.12)}}
 @keyframes hintfloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
@@ -784,7 +787,7 @@ body:not([data-page=home]) #work{display:none}
 .stagebox[data-mode=vga] :is(#viewer,.srcclip,.srclink){display:none}
 .stagebox[data-mode=cloud] #hvga{display:none}
 [data-page=robotics] :is(.hview,#hvga){display:none}
-[data-page=robotics] .stagebox :is(#viewer,.srcclip,.srclink){display:revert}
+[data-page=robotics] .stagebox :is(#viewer,.srcclip){display:revert}
 .vgaview{cursor:default}
 .viewer .hcock{position:absolute;left:7%;right:7%;top:50%;transform:translateY(-50%);aspect-ratio:4/3;border-radius:6px;box-shadow:0 0 0 1px #3d2d21,0 24px 40px -24px #000}
 .viewer .hcock canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:6px;cursor:crosshair}
@@ -998,7 +1001,7 @@ body:not([data-page=home]) #work{display:none}
 .setup-row .shots img{position:absolute;inset:0}
 @media (min-width:901px){
   .hero .wrap{grid-template-columns:minmax(0,1fr) minmax(0,600px);gap:64px}
-  .demo-grid{grid-template-columns:minmax(0,1fr) 484px}
+  .demo-grid{grid-template-columns:minmax(0,1fr) 628px}
   .demo-grid .s3d{aspect-ratio:auto;min-height:470px}
   .solar{aspect-ratio:auto;height:560px}
   .mosaic{grid-template-rows:193px 193px}
@@ -1010,7 +1013,11 @@ body:not([data-page=home]) #work{display:none}
 /* ===== Robotics: the point cloud on the left, its source video playing beside it ===== */
 [data-page=robotics] .hero .wrap{max-width:1560px}
 [data-page=robotics] .stagebox{perspective:none}
-[data-page=robotics] .stagebox>.vwrap{display:grid;grid-template-columns:minmax(0,820px) minmax(0,1fr);gap:24px;align-items:start}
+[data-page=robotics] .stagebox>.vwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:stretch}
+[data-page=robotics] .stagebox #viewer{aspect-ratio:auto;max-height:none;height:auto;min-height:320px}
+[data-page=robotics] .stagebox .srcclip{display:flex;flex-direction:column}
+[data-page=robotics] .stagebox .srcclip .vwrap{flex:1}
+[data-page=robotics] .stagebox .srcclip video{height:100%}
 [data-page=robotics] .stagebox .srcclip{position:relative;left:auto;bottom:auto;top:auto;width:auto;max-width:none;transform:none;box-shadow:0 18px 40px -24px rgba(34,23,15,.6)}
 [data-page=robotics] .stagebox .srcclip:hover{transform:none}
 [data-page=robotics] .stagebox .srclink{display:none}
