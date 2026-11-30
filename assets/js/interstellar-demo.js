@@ -564,6 +564,7 @@ function inspector(cv,api){
   cv.addEventListener('click',async e=>{
     const r=cv.getBoundingClientRect(),x=clamp(Math.floor((e.clientX-r.left)/r.width*640),0,639),y=clamp(Math.floor((e.clientY-r.top)/r.height*480),0,479);
     const w=api.inspect(x,y);if(!w)return;const my=++seq;
+    cv.dispatchEvent(new CustomEvent('cockpit-pick',{bubbles:true,detail:{tag:w.tag,x,y}}));
     host.querySelectorAll('.insp-hint').forEach(h=>h.classList.add('gone'));
     const hr=host.getBoundingClientRect();
     mk.style.transform=`translate(${r.left-hr.left+(x+.5)/640*r.width}px,${r.top-hr.top+(y+.5)/480*r.height}px)`;mk.classList.add('on');
@@ -760,12 +761,41 @@ function solarView(THREE){
 }
 
 /* ================= boot ================= */
+/* header cockpit: the scripted run, with the visitor's fault switches on top (same rules as vga_cockpit.v and the sequencer) */
+const HF={b:false,c:false,link:false,m:false,n:false,safe:false,st:0};
+function heroIn(t,blink){
+  const I=autoIn(t,blink);
+  if(I.state===0){HF.m=HF.b;HF.n=HF.c;HF.safe=false}        // a fresh run: the board was reset
+  if(HF.b&&!HF.c)HF.m=true;                                  // one copy off: outvoted, lamp latches
+  if(HF.c){HF.n=true;if(I.state===3)HF.safe=true}            // no two agree in flight: SAFE latches
+  I.mSeen=+HF.m;I.nSeen=+HF.n;
+  if(HF.safe&&(I.state===3||I.state===5))I.state=4;
+  if(HF.link&&I.state===3)I.lost=true;
+  HF.st=I.state;return I;
+}
+function benchBind(){
+  const box=$('#hbench');if(!box)return()=>{};
+  const sws=[...box.querySelectorAll('.sw')],cells=[...box.querySelectorAll('.vote span')],em=box.querySelector('.vote em'),say=box.querySelector('.fault-say');
+  let last='';
+  sws.forEach(b=>b.addEventListener('click',()=>{HF[b.dataset.f]=!HF[b.dataset.f];b.setAttribute('aria-checked',HF[b.dataset.f])}));
+  return()=>{
+    const key=[HF.b,HF.c,HF.link,HF.safe,HF.st].join();if(key===last)return;last=key;
+    const bad=HF.c?[0,1,1]:HF.b?[0,1,0]:[0,0,0];cells.forEach((c,i)=>c.classList.toggle('bad',!!bad[i]));
+    em.textContent=HF.c?'no two agree':HF.b?'2 of 3 agree, B outvoted':'3 of 3 agree';em.classList.toggle('safe',HF.c);
+    let t='Each flight value is held in three copies, A, B and C, and voted on every clock.';
+    if(HF.c)t=HF.safe?'B and C disagree with A and with each other. With no majority, the board latched SAFE and will skip the capture burn. It clears on the next run.'
+                     :'No two copies agree. If this is still on during flight, the board latches SAFE and skips the capture burn.';
+    else if(HF.b)t='B is wrong, but A and C agree, so their value wins. The flight carries on and the cockpit lights its masked-fault lamp.';
+    if(HF.link)t+=(HF.st===3?' The link is down: the watchdog calls it lost and the board keeps flying on its own.':' With the link cut, the watchdog calls it lost once the flight starts.');
+    say.textContent=t;
+  };
+}
 function heroVga(){
   const cv=$('#heroVga');if(!cv)return;
-  const draw=vga(cv,autoIn,2),isVis=visible(cv);inspector(cv,draw);
+  const draw=vga(cv,heroIn,2),isVis=visible(cv),bench=benchBind();inspector(cv,draw);
   const on=()=>!cv.closest('.stagebox')||cv.closest('.stagebox').dataset.mode==='vga';
   let first=true;
-  (function loop(now){if(first||(isVis()&&on()&&!document.hidden)){draw(now);first=false}requestAnimationFrame(loop)})(performance.now());
+  (function loop(now){if(first||(isVis()&&on()&&!document.hidden)){draw(now);bench();first=false}requestAnimationFrame(loop)})(performance.now());
 }
 function boot(){
   try{heroVga()}catch(e){console.warn('header cockpit unavailable',e)}
