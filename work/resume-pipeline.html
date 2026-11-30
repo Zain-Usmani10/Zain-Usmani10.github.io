@@ -395,7 +395,7 @@ section>.wrap,.hero>.wrap{position:relative;z-index:1}
 /* the hero hint turns a few times and then rests; a solid backing instead of a live blur over the moving cloud */
 #viewer .orbit-hint,#viewer .orbit-hint .spin,#viewer .orbit-hint .mer{animation-iteration-count:3}
 #viewer .orbit-hint span{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(20,12,8,.74)}
-#viewer .orbit-hint{left:auto;right:16px;top:14px;transform:none}
+#viewer .orbit-hint{left:18px;right:auto;top:62px;transform:none;align-items:flex-start}
 #viewer .orbit-hint svg{display:none}
 #viewer .orbit-hint.gone{transform:none}
 @keyframes hintspin{to{transform:rotate(360deg)}}
@@ -569,9 +569,9 @@ body:not([data-page=home]) .sec-head h2{margin-top:0}
 .phead .jump a{font-size:var(--fs-sm);text-decoration:none;color:var(--fg2);border:1px solid var(--line2);border-radius:999px;padding:6px 13px;transition:background-color .25s,color .25s}
 .phead .jump a:hover{background:var(--fg);color:var(--bg)}
 [data-page=hardware] .ph-hardware,[data-page=robotics] .ph-robotics{display:block}
-[data-page=hardware] :is(.hero,#fsae,#research,#stack,#activity,#about,.t-cv),
+[data-page=hardware] :is(.hero,#fsae,#vision,#research,#stack,#activity,#about,.t-cv),
 [data-page=robotics] :is(#interstellar,.t-hw,#stack,#activity,#about),
-[data-page=about] :is(.hero,#interstellar,#fsae,#research,#projects){display:none}
+[data-page=about] :is(.hero,#interstellar,#fsae,#vision,#research,#projects){display:none}
 [data-page=hardware] .pgroup:not([data-g=rtl]),[data-page=robotics] .pgroup:not([data-g=emb]){display:none}
 [data-page=hardware] .pgroup,[data-page=robotics] .pgroup{margin-top:8px}
 [data-page=robotics] .hero{min-height:0;padding:30px 0 40px}
@@ -701,7 +701,7 @@ body:not([data-page=home]) .sec-head h2{margin-top:0}
 .work-head{margin-bottom:34px}
 .work-head h2{font-family:var(--display);font-weight:600;font-size:clamp(40px,5.6vw,72px);line-height:1;letter-spacing:-.035em}
 .work-head p{margin-top:16px;font-size:var(--fs-lead);color:var(--fg2);max-width:860px}
-.work-idx{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.work-idx{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .work-idx a{position:relative;display:flex;flex-direction:column;gap:4px;height:100%;padding:18px 18px 20px;border-radius:14px;background:#1c120b;color:#f4e9d8;text-decoration:none;overflow:hidden;
   box-shadow:0 22px 44px -32px rgba(28,18,11,.8);transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
 .work-idx a:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:#e9a94a;transform:scaleX(.18);transform-origin:0 50%;transition:transform .5s var(--ease)}
@@ -718,7 +718,7 @@ body:not([data-page=home]) #work{display:none}
 /* ===== Experience tab: a formal record, no photos ===== */
 #experience{display:none;padding:130px 0 90px}
 [data-page=experience] #experience{display:block}
-[data-page=experience] :is(.hero,#about,#activity,#interstellar,#fsae,#research,#projects,#stack){display:none}
+[data-page=experience] :is(.hero,#about,#activity,#interstellar,#fsae,#vision,#research,#projects,#stack){display:none}
 .xp-top{border-bottom:1px solid var(--line2);padding-bottom:28px;margin-bottom:8px}
 .xp-top h1{font-family:var(--display);font-weight:600;font-size:clamp(40px,5.6vw,72px);line-height:1;letter-spacing:-.035em;margin:12px 0 12px}
 .xp-top p{font-size:var(--fs-lead);color:var(--fg2)}
@@ -1063,6 +1063,17 @@ body:not([data-page=home]) #work{display:none}
 .prow .list.pl{margin:0;max-width:84ch}
 .prow .list.pl li{color:var(--fg2);font-size:var(--fs-body);line-height:1.65}
 .prow .ptools{margin-top:14px;font-family:var(--mono);font-size:var(--fs-label);color:var(--mut);max-width:84ch}
+
+/* point cloud view controls */
+.pc-ctl{position:absolute;right:14px;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:6px}
+.pc-ctl button{width:32px;height:32px;border-radius:8px;border:1px solid rgba(233,169,74,.35);background:rgba(20,12,8,.74);color:#f4e9d8;font:500 17px/1 var(--mono);cursor:pointer;display:grid;place-items:center;transition:border-color .2s,color .2s}
+.pc-ctl button:hover{border-color:#e9a94a;color:#e9a94a}
+#viewer.engaged{touch-action:none}
+
+/* monocular vision section */
+.vis-acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:6px}
+.vis-try{border-color:rgba(233,169,74,.45);color:#f4e9d8;background:transparent}
+.vis-try:hover{border-color:#e9a94a;color:#e9a94a}
 </style>
 </head>
 <body data-page="case">
@@ -1175,6 +1186,7 @@ document.addEventListener('click',e=>{const im=e.target.closest('img');if(!im||l
   if(!im.closest('section,header'))return;
   openLB(im.currentSrc||im.src,im.alt||'')});
 $('#lbx').onclick=()=>lb.close();
+{const b=$('#tryCloud');if(b)b.addEventListener('click',()=>{const t=document.querySelector('.hview button[data-v=cloud]');if(t&&getComputedStyle(t).display!=='none')t.click();const v=$('#viewer');if(v)v.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})})}
 {const b=$('#dieReal');if(b)b.addEventListener('click',()=>openLB('assets/img/inter_chip_planner.png','Quartus Chip Planner: Interstellar placed on the Intel MAX 10, with its modules highlighted'))}lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
 
 
