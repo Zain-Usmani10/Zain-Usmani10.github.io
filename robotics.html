@@ -51,7 +51,7 @@ a{color:inherit}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--ember);outline-offset:3px;border-radius:3px}
 ::selection{background:var(--ember);color:#fff}
-.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.wrap{max-width:1560px;margin:0 auto;padding:0 28px}
 .mono{font-family:var(--mono)}
 .tag{font-family:var(--mono);font-size:var(--fs-label);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .it{font:inherit;color:inherit}
@@ -740,7 +740,6 @@ body:not([data-page=home]) #work{display:none}
 .xp li:before{content:"";position:absolute;left:0;top:11px;width:8px;height:1.5px;background:var(--ember)}
 /* one strict grid: a fixed rail for labels, dates and logos, one measure for the text */
 #experience{--rail:168px;--gut:44px}
-[data-page=experience] .wrap{max-width:1560px}
 .xp-top{display:block}
 .xp-group,.xp{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);column-gap:var(--gut)}
 .xp-top{border-bottom:1.5px solid var(--fg);padding-bottom:30px;margin-bottom:0}
@@ -879,7 +878,6 @@ body:not([data-page=home]) #work{display:none}
 
 /* ===== case study pages ===== */
 .case{--rail:168px;--gut:44px;padding:118px 0 80px}
-.case .wrap{max-width:1040px}
 .cs-row{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);column-gap:var(--gut)}
 .cs-back{display:inline-block;margin-bottom:28px;font-family:var(--mono);font-size:var(--fs-label);letter-spacing:.04em;color:var(--mut);text-decoration:none;transition:color .2s}
 .cs-back:hover{color:var(--ember)}
