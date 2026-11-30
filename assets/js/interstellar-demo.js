@@ -97,12 +97,12 @@ function bindControls(){
     const ph=M.phase,left=Math.max(0,TRIP-Math.round(clamp(M.f,0,1)*TRIP));
     goF.style.transform=`scaleX(${ph==='RUNNING'||ph==='COMPLETE'||ph==='SAFE'?clamp(M.f,0,1):0})`;
     if(ph==='IDLE')goSet('idle','idle','Launch Earth → Mars','5 s countdown, then 30 s of flight','#f5c842');
-    else if(ph==='LOADED')goSet('load','busy','Uploading the plan: 28 Bytes','Laptop to board over serial','#f5c842');
-    else if(ph==='ARMED')goSet('arm','busy','Armed','Plan accepted by the board','#f5c842');
-    else if(ph==='COUNTDOWN'){const n=clamp(Math.ceil((CD-M.tick)/100),1,5);goSet('c'+n,'count','T−'+n,'Launching to Mars',HEAT[n-1],n<=2)}
+    else if(ph==='LOADED')goSet('load','busy','Uploading the plan: 28 Bytes',TRIP+' days to Mars · laptop to board over serial','#f5c842');
+    else if(ph==='ARMED')goSet('arm','busy','Armed · '+TRIP+' days to Mars','Plan accepted by the board','#f5c842');
+    else if(ph==='COUNTDOWN'){const n=clamp(Math.ceil((CD-M.tick)/100),1,5);goSet('c'+n,'count','T−'+n,'Launching to Mars · '+TRIP+' days',HEAT[n-1],n<=2)}
     else if(ph==='COMPLETE')goSet('done','done','Arrived at Mars','Capture burn fired · fly again','#e9a94a');
     else if(ph==='SAFE'||(M.safe&&M.f>=1))goSet('safe','done','SAFE mode','No capture burn · fly again','#c94a2a',true);
-    else if(lost)goSet('lost','fly','Contact lost','The board keeps flying on its own','#3d2d21',true);
+    else if(lost)goSet('lost-'+left,'fly','Contact lost · ~'+left+' days to Mars','Estimated: the board keeps flying on its own','#3d2d21',true);
     else if(M.safe)goSet('safe-'+left,'fly','SAFE latched · '+left+' days to Mars','No two copies agree, so no capture burn','#c94a2a',true);
     else if(M.syncAt&&now-M.syncAt<4200)goSet('sync-'+left,'fly','Contact restored · '+left+' days to Mars','Board record matches the estimate','#e9a94a');
     else goSet('fly-'+left,'fly','In flight · '+left+' days to Mars',M.f<.1?'Departure burn':'Telemetry live','#e9a94a');
