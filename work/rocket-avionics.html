@@ -1049,6 +1049,20 @@ body:not([data-page=home]) #work{display:none}
 .wave,.die svg{cursor:auto}
 .proof{cursor:pointer}
 .compare img{cursor:ew-resize}
+
+/* ===== the real Quartus Chip Planner view ===== */
+.die-real{margin-left:auto;padding:0;border:0;background:none;font:inherit;color:#e9a94a;cursor:pointer}
+.die-real:hover{color:#f4e9d8}
+.cs-ch{display:flow-root}
+.cs-fig{float:right;width:min(300px,38%);margin:6px 0 18px 32px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+.cs-fig img{display:block;width:100%;height:auto}
+.cs-fig figcaption{padding:8px 12px;font-family:var(--mono);font-size:var(--fs-label);color:var(--mut)}
+@media (max-width:760px){.cs-fig{float:none;width:100%;margin:14px 0}}
+
+/* rows without a case study: highlights and tools in place of the story */
+.prow .list.pl{margin:0;max-width:84ch}
+.prow .list.pl li{color:var(--fg2);font-size:var(--fs-body);line-height:1.65}
+.prow .ptools{margin-top:14px;font-family:var(--mono);font-size:var(--fs-label);color:var(--mut);max-width:84ch}
 </style>
 </head>
 <body data-page="case">
@@ -1157,7 +1171,8 @@ document.addEventListener('click',e=>{const im=e.target.closest('img');if(!im||l
   if(im.closest('.thumbs,.compare,[data-lb],.gal .main,#lb,nav,.srcclip,.xlogo'))return;
   if(!im.closest('section,header'))return;
   openLB(im.currentSrc||im.src,im.alt||'')});
-$('#lbx').onclick=()=>lb.close();lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
+$('#lbx').onclick=()=>lb.close();
+{const b=$('#dieReal');if(b)b.addEventListener('click',()=>openLB('assets/img/inter_chip_planner.png','Quartus Chip Planner: Interstellar placed on the Intel MAX 10, with its modules highlighted'))}lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
 
 
 /* ---------- reveals, counters ---------- */

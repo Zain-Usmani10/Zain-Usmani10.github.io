@@ -35,6 +35,7 @@ CASES = [
    ("Breaking it on purpose", """
 <p>State, the record of fired burns, fuel and both burn ticks are each stored three times and read through a majority voter. Two switches on the board break that on purpose.</p>
 <p>SW0 corrupts one copy. It was outvoted, the masked-fault count went from 0 to 1, and the capture burn still fired at tick 3500. SW1 makes all three copies disagree. The board latched SAFE with reason NO_MAJORITY and skipped the capture burn, so the shuttle on screen sailed past Mars.</p>
+<figure class="cs-fig"><img src="assets/img/inter_chip_planner.png" alt="Quartus Chip Planner: Interstellar placed on the Intel MAX 10, with its modules highlighted" loading="lazy" decoding="async"><figcaption>Quartus Chip Planner · Interstellar on the MAX 10</figcaption></figure>
 <p>Synthesis tools are good at merging identical logic, which would quietly undo all of this. I checked the fitted Quartus netlist: 101 registers in each of the three lanes, and none of them listed as removed during synthesis.</p>
 <p>The limits are documented too. The plan, tick counter, voter and UART are not triplicated, and two wrong copies that agree would outvote the right one. This is a fault-injection demonstration, not radiation hardening.</p>"""),
    ("The cockpit", """
