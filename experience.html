@@ -1042,6 +1042,12 @@ body:not([data-page=home]) #work{display:none}
 [data-page=home] .sec-head .sec-num{flex-direction:row;align-items:center;gap:clamp(14px,1.2vw,22px);align-self:center;padding-top:0}
 [data-page=home] .sec-head .sec-num:after{content:"";width:clamp(22px,2vw,38px);height:2px;border-radius:1px;background:var(--ember)}
 [data-page=home] .dark .sec-head .sec-num:after{background:var(--brass)}
+
+/* ===== cursors only where they explain an interaction ===== */
+.gal .main,.hwpair figure,.gs-grid figure,.photos figure,section img,header img,.setup,.shots figure,.cs-hero img,.cs-gal img,[data-lb]{cursor:auto}
+.wave,.die svg{cursor:auto}
+.proof{cursor:pointer}
+.compare img{cursor:ew-resize}
 </style>
 </head>
 <body data-page="experience">
@@ -2348,7 +2354,7 @@ function openLB(src,cap){$('#lbimg').src=src;$('#lbimg').alt=cap;$('#lbcap').tex
 lb.addEventListener('click',e=>{if(e.target===lb||e.target.id==='lbimg')lb.close()});
 // every content image opens full-window, unless it already has its own handler
 document.addEventListener('click',e=>{const im=e.target.closest('img');if(!im||lb.open)return;
-  if(im.closest('.thumbs,.compare,[data-lb],.gal .main,#lb,nav,.srcclip'))return;
+  if(im.closest('.thumbs,.compare,[data-lb],.gal .main,#lb,nav,.srcclip,.xlogo'))return;
   if(!im.closest('section,header'))return;
   openLB(im.currentSrc||im.src,im.alt||'')});
 $('#lbx').onclick=()=>lb.close();lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
