@@ -1,0 +1,39 @@
+Interstellar, Quartus Prime 25.1 Lite, 10M50DAF484C7G. Excerpt of output_files/interstellar.fit.rpt
+
+; Fitter Resource Utilization by Entity                                                                       
++-------------------------------------------+-------------+---------------------------+---------------+-------
+; Compilation Hierarchy Node                ; Logic Cells ; Dedicated Logic Registers ; I/O Registers ; Memory
++-------------------------------------------+-------------+---------------------------+---------------+-------
+; |interstellar_top                         ; 13898 (36)  ; 7623 (0)                  ; 0 (0)         ; 2432  
+;    |cmd_handler:u_cmd_handler|            ; 1558 (1553) ; 1215 (1215)               ; 0 (0)         ; 0     
+;       |crc16:u_plan_crc|                  ; 5 (5)       ; 0 (0)                     ; 0 (0)         ; 0     
+;    |cockpit_display:u_cockpit|            ; 382 (174)   ; 73 (0)                    ; 0 (0)         ; 0     
+;       |bin2bcd:u_bin2bcd|                 ; 129 (129)   ; 73 (73)                   ; 0 (0)         ; 0     
+;       |seg7:u_hex0|                       ; 7 (7)       ; 0 (0)                     ; 0 (0)         ; 0     
+;       |seg7:u_hex1|                       ; 7 (7)       ; 0 (0)                     ; 0 (0)         ; 0     
+;       |seg7:u_hex2|                       ; 7 (7)       ; 0 (0)                     ; 0 (0)         ; 0     
+;       |seg7:u_hex3|                       ; 7 (7)       ; 0 (0)                     ; 0 (0)         ; 0     
+;       |seg7:u_hex4|                       ; 26 (26)     ; 0 (0)                     ; 0 (0)         ; 0     
+;       |seg7:u_hex5|                       ; 25 (25)     ; 0 (0)                     ; 0 (0)         ; 0     
+;    |debounce:u_key1|                      ; 49 (49)     ; 37 (37)                   ; 0 (0)         ; 0     
+;    |debounce:u_sw0|                       ; 49 (49)     ; 37 (37)                   ; 0 (0)         ; 0     
+;    |debounce:u_sw1|                       ; 48 (48)     ; 37 (37)                   ; 0 (0)         ; 0     
+;    |frame_rx:u_frame_rx|                  ; 904 (899)   ; 684 (684)                 ; 0 (0)         ; 2048  
+;       |altsyncram:mem_rtl_0|              ; 0 (0)       ; 0 (0)                     ; 0 (0)         ; 2048  
+;          |altsyncram_08g1:auto_generated| ; 0 (0)       ; 0 (0)                     ; 0 (0)         ; 2048  
+;       |crc16:u_crc|                       ; 17 (17)     ; 0 (0)                     ; 0 (0)         ; 0     
+;    |frame_tx:u_frame_tx|                  ; 461 (456)   ; 392 (392)                 ; 0 (0)         ; 0     
+;       |crc16:u_crc|                       ; 5 (5)       ; 0 (0)                     ; 0 (0)         ; 0     
+;    |heartbeat:u_heartbeat|                ; 25 (25)     ; 17 (17)                   ; 0 (0)         ; 0     
+;    |link_watchdog:u_link_watchdog|        ; 25 (25)     ; 18 (18)                   ; 0 (0)         ; 0     
+;    |reset_sync:u_reset_sync|              ; 2 (2)       ; 2 (2)                     ; 0 (0)         ; 0     
+;    |sequencer:u_sequencer|                ; 1132 (733)  ; 682 (379)                 ; 0 (0)         ; 0     
+;       |tmr_lanes:u_lanes|                 ; 304 (304)   ; 303 (303)                 ; 0 (0)         ; 0     
+;       |voter:u_voter|                     ; 202 (202)   ; 0 (0)                     ; 0 (0)         ; 0     
+;    |status_gen:u_status_gen|              ; 32 (32)     ; 25 (25)                   ; 0 (0)         ; 0     
+;    |tick_gen:u_free_tick|                 ; 50 (50)     ; 32 (32)                   ; 0 (0)         ; 0     
+;    |tick_gen:u_mission_tick|              ; 45 (45)     ; 33 (33)                   ; 0 (0)         ; 0     
+;    |trip_clock:u_trip_clock|              ; 392 (392)   ; 224 (224)                 ; 0 (0)         ; 0     
+;    |uart_rx:u_uart_rx|                    ; 62 (62)     ; 44 (44)                   ; 0 (0)         ; 0     
+;    |uart_tx:u_uart_tx|                    ; 42 (42)     ; 30 (30)                   ; 0 (0)         ; 0     
+;    |vga_cockpit:u_vga|                    ; 8654 (1526) ; 4041 (210)                ; 0 (0)         ; 384   
