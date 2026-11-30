@@ -740,26 +740,26 @@ body:not([data-page=home]) #work{display:none}
 .xp li:before{content:"";position:absolute;left:0;top:11px;width:8px;height:1.5px;background:var(--ember)}
 /* one strict grid: a fixed rail for labels, dates and logos, one measure for the text */
 #experience{--rail:168px;--gut:44px}
-#experience .wrap{max-width:1040px}
+#experience .wrap{max-width:1360px}
 .xp-top{display:block}
 .xp-group,.xp{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);column-gap:var(--gut)}
 .xp-top{border-bottom:1.5px solid var(--fg);padding-bottom:30px;margin-bottom:0}
 .xp-top h1{margin:0 0 14px}
-.xp-top p{max-width:62ch}
+.xp-top p{max-width:86ch}
 .xp-edu{margin-top:24px;padding:14px 0 0;border:0;border-top:1px solid var(--line2);border-radius:0;background:none;font-family:var(--mono);font-size:var(--fs-label);letter-spacing:.02em;line-height:1.7}
-.xp-group{margin:64px 0 0;padding:14px 0 10px;border-top:1.5px solid var(--fg);align-items:baseline}
+.xp-group{margin:48px 0 0;padding:14px 0 10px;border-top:1.5px solid var(--fg);align-items:baseline}
 .xp-group:before{display:none}
 .xp-top+.xp-group{margin-top:0;border-top:0;padding-top:30px}
 .xp-group{white-space:nowrap}
-.xp{padding:28px 0;border-bottom:1px solid var(--line2);row-gap:0}
+.xp{padding:22px 0;border-bottom:1px solid var(--line2);row-gap:0}
 .xp:last-of-type,.xp:has(+ .xp-group){border-bottom:0}
 .xp-side{gap:4px;padding-top:2px}
 .xlogo{width:44px;height:44px;border-radius:8px;margin-bottom:12px;box-shadow:none}
 .xp h3{font-size:var(--fs-lead);font-weight:600;letter-spacing:-.01em;line-height:1.25}
-.xp-org{font-size:var(--fs-sm);margin:3px 0 14px}
-.xp ul{gap:7px}
-.xp li{max-width:74ch;font-size:var(--fs-sm);line-height:1.6;padding-left:18px}
-.xp li:before{top:10px;width:7px;height:1px;background:var(--fg2)}
+.xp-org{font-size:var(--fs-body);margin:3px 0 10px}
+.xp ul{gap:5px}
+.xp li{font-size:var(--fs-body);line-height:1.55;padding-left:18px}
+.xp li:before{top:11px;width:7px;height:1px;background:var(--fg2)}
 @media (max-width:760px){.xp-top,.xp-group,.xp{grid-template-columns:1fr}.xp-top .tag{grid-row:auto;padding-top:0;margin-bottom:10px}.xp-top h1,.xp-top p,.xp-top .xp-edu{grid-column:1}
   .xp{gap:12px}.xp-side{flex-direction:row;align-items:center;gap:12px}.xlogo{margin:0}}
 /* the launch button */
