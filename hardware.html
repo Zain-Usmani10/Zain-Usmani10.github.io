@@ -786,7 +786,7 @@ body:not([data-page=home]) #work{display:none}
 [data-page=robotics] :is(.hview,#hvga){display:none}
 [data-page=robotics] .stagebox :is(#viewer,.srcclip,.srclink){display:revert}
 .vgaview{cursor:default}
-.hcock{position:absolute;left:7%;right:7%;top:50%;transform:translateY(-50%);aspect-ratio:4/3;border-radius:6px;box-shadow:0 0 0 1px #3d2d21,0 24px 40px -24px #000}
+.viewer .hcock{position:absolute;left:7%;right:7%;top:50%;transform:translateY(-50%);aspect-ratio:4/3;border-radius:6px;box-shadow:0 0 0 1px #3d2d21,0 24px 40px -24px #000}
 .viewer .hcock canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:6px;cursor:crosshair}
 .hud a{pointer-events:auto;color:#f4e9d8;text-decoration:none;border-bottom:1px solid rgba(233,169,74,.6);padding-bottom:1px}
 .hud a:hover{color:#e9a94a}
@@ -929,8 +929,8 @@ body:not([data-page=home]) #work{display:none}
   .cs-next{padding-right:56px}
 }
 /* ===== header: name as a UART frame ===== */
-.namewire{display:flex;align-items:center;gap:14px;max-width:460px;margin:-10px 0 22px}
-.namewire svg{flex:1;min-width:0;height:auto;overflow:visible}
+.namewire{display:flex;flex-direction:column;gap:4px;max-width:440px;margin:-8px 0 22px}
+.namewire svg{display:block;width:100%;height:auto;overflow:visible}
 .namewire .w{fill:none;stroke:var(--fg2);stroke-width:1.25;vector-effect:non-scaling-stroke;stroke-linejoin:miter}
 .js .namewire .w{stroke-dasharray:1;stroke-dashoffset:1;animation:nwDraw 1.4s .5s cubic-bezier(.22,1,.36,1) forwards}
 @keyframes nwDraw{to{stroke-dashoffset:0}}
@@ -959,10 +959,10 @@ body:not([data-page=home]) #work{display:none}
 @media (max-width:520px){.proof-row{grid-template-columns:1fr}.proof+.proof{padding-left:0;border-left:0;border-top:1px solid var(--line)}}
 
 /* ===== header: the bench under the cockpit ===== */
-.stagebox[data-mode=vga] .vgaview{aspect-ratio:6/5}
+.stagebox[data-mode=vga] .vgaview{aspect-ratio:8/7}
 .stagebox[data-mode=cloud] #hbench,[data-page=robotics] #hbench{display:none}
 .bench{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;margin-top:12px;padding:14px 16px 14px 14px;border-radius:14px;background:#1c120b;border:1px solid #3d2d21;color:#e8dcc8}
-.bench-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px;font-family:var(--mono);font-size:var(--fs-label)}
+.bench-h{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:2px;margin-bottom:8px;font-family:var(--mono);font-size:var(--fs-label)}
 .bench-h b{font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#e9a94a}
 .bench-h span{color:#8a7560;white-space:nowrap}
 .die svg{display:block;width:100%;height:auto;aspect-ratio:79/55;border-radius:6px;background:#120c08;cursor:crosshair}
@@ -973,14 +973,14 @@ body:not([data-page=home]) #work{display:none}
 .die svg[data-hi=seq] .t.seq,.die svg[data-hi=tmr] .t.tmr,.die svg[data-hi=link] .t.link,.die svg[data-hi=stars] .t.stars,.die svg[data-hi=vga] .t.vga,.die svg[data-hi=io] .t.io{opacity:1}
 .die-r{margin-top:8px;min-height:2.9em;font-family:var(--mono);font-size:var(--fs-label);line-height:1.45;color:#b39d84}
 .faults{display:flex;flex-direction:column}
-.sw{display:flex;align-items:center;gap:10px;width:100%;padding:5px 0;border:0;background:none;color:#e8dcc8;font:inherit;font-size:var(--fs-sm);text-align:left;cursor:pointer}
-.sw i{flex:none;position:relative;width:28px;height:15px;border-radius:999px;border:1px solid #56412f;transition:background-color .2s,border-color .2s}
-.sw i:after{content:"";position:absolute;top:2px;left:2px;width:9px;height:9px;border-radius:50%;background:#8a7560;transition:transform .2s var(--ease),background-color .2s}
-.sw[aria-checked=true] i{background:rgba(233,169,74,.16);border-color:#e9a94a}
-.sw[aria-checked=true] i:after{transform:translateX(13px);background:#e9a94a}
-.sw b{display:inline-block;min-width:3.4em;font-family:var(--mono);font-size:var(--fs-label);font-weight:500;color:#8a7560}
-.sw:hover span{color:#f4e9d8}
-.sw:focus-visible{outline:1px solid #e9a94a;outline-offset:2px;border-radius:4px}
+.fsw{display:flex;align-items:center;gap:10px;width:100%;padding:5px 0;border:0;background:none;color:#e8dcc8;font:inherit;font-size:var(--fs-sm);text-align:left;cursor:pointer}
+.fsw i{flex:none;position:relative;width:28px;height:15px;border-radius:999px;border:1px solid #56412f;transition:background-color .2s,border-color .2s}
+.fsw i:after{content:"";position:absolute;top:2px;left:2px;width:9px;height:9px;border-radius:50%;background:#8a7560;transition:transform .2s var(--ease),background-color .2s}
+.fsw[aria-checked=true] i{background:rgba(233,169,74,.16);border-color:#e9a94a}
+.fsw[aria-checked=true] i:after{transform:translateX(13px);background:#e9a94a}
+.fsw b{display:inline-block;min-width:3.4em;font-family:var(--mono);font-size:var(--fs-label);font-weight:500;color:#8a7560}
+.fsw:hover span{color:#f4e9d8}
+.fsw:focus-visible{outline:1px solid #e9a94a;outline-offset:2px;border-radius:4px}
 .vote{display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid #3d2d21}
 .vote span{display:grid;place-items:center;width:26px;height:22px;border-radius:5px;border:1px solid #56412f;font-family:var(--mono);font-size:var(--fs-label);color:#e8dcc8;transition:border-color .2s,color .2s}
 .vote span.bad{border-color:#c94a2a;color:#c94a2a;text-decoration:line-through}
@@ -1083,9 +1083,9 @@ body:not([data-page=home]) #work{display:none}
     </div>
     <div class="faults" role="group" aria-label="Fault injection on the header cockpit">
      <div class="bench-h"><b>Fault injection</b><span>the board copes alone</span></div>
-     <button type="button" class="sw" role="switch" aria-checked="false" data-f="b" data-die="tmr"><i></i><span><b>SW0</b>Corrupt copy B</span></button>
-     <button type="button" class="sw" role="switch" aria-checked="false" data-f="c" data-die="tmr"><i></i><span><b>SW1</b>Corrupt two copies</span></button>
-     <button type="button" class="sw" role="switch" aria-checked="false" data-f="link" data-die="link"><i></i><span><b>LINK</b>Cut the serial link</span></button>
+     <button type="button" class="fsw" role="switch" aria-checked="false" data-f="b" data-die="tmr"><i></i><span><b>SW0</b>Corrupt copy B</span></button>
+     <button type="button" class="fsw" role="switch" aria-checked="false" data-f="c" data-die="tmr"><i></i><span><b>SW1</b>Corrupt two copies</span></button>
+     <button type="button" class="fsw" role="switch" aria-checked="false" data-f="link" data-die="link"><i></i><span><b>LINK</b>Cut the serial link</span></button>
      <div class="vote" aria-hidden="true"><span data-c="a">A</span><span data-c="b">B</span><span data-c="c">C</span><em>3 of 3 agree</em></div>
      <p class="fault-say" aria-live="polite">Each flight value is held in three copies, A, B and C, and voted on every clock.</p>
     </div>
@@ -2347,7 +2347,7 @@ $('#skills').innerHTML=SK.map(s=>`<div class="sk rv"><h3><i style="background:${
 /* ---------- header: my name sent over a UART, as the board would send it ---------- */
 (function(){
   const box=$('#nameWire');if(!box)return;
-  const TXT='Zain',U=10,HI=15,LO=29;            // 10 viewBox units per bit
+  const TXT='Zain',U=10,HI=19,LO=33;            // 10 viewBox units per bit
   let x=0,d=`M0 ${HI}`,bytes='';
   const seg=(lvl,n)=>{const y=lvl?HI:LO;d+=`V${y}H${x+=n*U}`};
   seg(1,2);
@@ -2355,12 +2355,12 @@ $('#skills').innerHTML=SK.map(s=>`<div class="sk rv"><h3><i style="background:${
     const v=ch.charCodeAt(0),x0=x,bits=[0,...[0,1,2,3,4,5,6,7].map(k=>v>>k&1),1];
     bits.forEach(b=>seg(b,1));
     const hex='0x'+v.toString(16).toUpperCase(),cx=x0+5*U;
-    bytes+=`<g class="byte" tabindex="0" aria-label="'${ch}' is ${hex}"><rect x="${x0}" y="0" width="${10*U}" height="36"/>`+
-      `<text class="hx" x="${cx}" y="9" font-size="9">${hex}</text><text class="ch" x="${cx}" y="9" font-size="9">'${ch}' · ${bits.slice(1,9).join('')}</text></g>`;
+    bytes+=`<g class="byte" tabindex="0" aria-label="'${ch}' is ${hex}"><rect x="${x0}" y="0" width="${10*U}" height="38"/>`+
+      `<text class="hx" x="${cx}" y="11" font-size="11">${hex}</text><text class="ch" x="${cx}" y="11" font-size="11">'${ch}' · ${bits.slice(1,9).join('')}</text></g>`;
     if(i<TXT.length-1)seg(1,2);
   });
   seg(1,2);
-  box.innerHTML=`<svg viewBox="0 0 ${x} 36" role="img" aria-label="The letters Z, a, i, n as a serial frame: start bit, eight data bits least significant first, stop bit">`+
+  box.innerHTML=`<svg viewBox="0 0 ${x} 38" role="img" aria-label="The letters Z, a, i, n as a serial frame: start bit, eight data bits least significant first, stop bit">`+
     `<path class="w" d="${d}" pathLength="1"/>${bytes}</svg><span class="nw-k">uart tx · 8N1 · LSB first</span>`;
 })();
 

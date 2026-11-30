@@ -775,7 +775,7 @@ function heroIn(t,blink){
 }
 function benchBind(){
   const box=$('#hbench');if(!box)return()=>{};
-  const sws=[...box.querySelectorAll('.sw')],cells=[...box.querySelectorAll('.vote span')],em=box.querySelector('.vote em'),say=box.querySelector('.fault-say');
+  const sws=[...box.querySelectorAll('.fsw')],cells=[...box.querySelectorAll('.vote span')],em=box.querySelector('.vote em'),say=box.querySelector('.fault-say');
   let last='';
   sws.forEach(b=>b.addEventListener('click',()=>{HF[b.dataset.f]=!HF[b.dataset.f];b.setAttribute('aria-checked',HF[b.dataset.f])}));
   return()=>{
