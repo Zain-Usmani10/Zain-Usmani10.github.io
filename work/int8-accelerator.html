@@ -741,13 +741,13 @@ body:not([data-page=home]) #work{display:none}
 .xp li:before{content:"";position:absolute;left:0;top:11px;width:8px;height:1.5px;background:var(--ember)}
 /* one strict grid: a fixed rail for labels, dates and logos, one measure for the text */
 #experience{--rail:168px;--gut:44px}
-#experience .wrap{max-width:1560px}
+[data-page=experience] .wrap{max-width:1560px}
 .xp-top{display:block}
 .xp-group,.xp{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);column-gap:var(--gut)}
 .xp-top{border-bottom:1.5px solid var(--fg);padding-bottom:30px;margin-bottom:0}
 .xp-top h1{margin:0 0 14px}
 .xp-top p{max-width:none}
-.xp-edu{margin-top:24px;padding:14px 0 0;border:0;border-top:1px solid var(--line2);border-radius:0;background:none;font-family:var(--mono);font-size:var(--fs-body);letter-spacing:0;line-height:1.6}
+.xp-edu{margin-top:24px;padding:14px 0 0;border:0;border-top:1px solid var(--line2);border-radius:0;background:none;font-family:var(--mono);font-size:var(--fs-body);letter-spacing:0;line-height:1.6;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px}
 .xp-group{margin:48px 0 0;padding:14px 0 10px;border-top:1.5px solid var(--fg);align-items:baseline}
 .xp-group:before{display:none}
 .xp-top+.xp-group{margin-top:0;border-top:0;padding-top:30px}
