@@ -1021,6 +1021,18 @@ body:not([data-page=home]) #work{display:none}
 [data-page=robotics] .stagebox .srcclip:hover{transform:none}
 [data-page=robotics] .stagebox .srclink{display:none}
 @media (max-width:900px){[data-page=robotics] .stagebox>.vwrap{grid-template-columns:1fr}}
+
+/* ===== About: all-time visit counter beside contact ===== */
+.visits{display:none}
+[data-page=about] .contact .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:40px}
+[data-page=about] .contact .wrap>*:not(.visits){grid-column:1}
+[data-page=about] .visits:not([hidden]){display:flex;flex-direction:column;gap:6px;grid-column:2;grid-row:1/span 4;align-self:end;min-width:240px;padding:20px 24px;border:1px solid var(--line2);border-radius:14px;background:var(--panel)}
+.visits .vk{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:var(--fs-label);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.visits .vk i{width:8px;height:8px;border-radius:2px;background:#4f7a3a}
+.visits b{font-family:var(--display);font-weight:600;font-size:clamp(34px,3.6vw,48px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--fg);transition:color .6s}
+.visits b.up{color:var(--ember-hi)}
+.visits .vs{font-size:var(--fs-sm);color:var(--mut)}
+@media (max-width:760px){[data-page=about] .contact .wrap{grid-template-columns:1fr}[data-page=about] .visits:not([hidden]){grid-column:1;grid-row:auto;margin-top:32px;justify-self:start}}
 </style>
 </head>
 <body data-page="robotics">
@@ -1560,6 +1572,11 @@ body:not([data-page=home]) #work{display:none}
    <a class="btn" href="https://www.linkedin.com/in/zain-usmani-" target="_blank" rel="noopener">LinkedIn ↗</a>
    <a class="btn" href="https://github.com/Zain-Usmani10" target="_blank" rel="noopener">GitHub ↗</a>
    <span class="btn" style="border-style:dashed;color:var(--mut)">Ontario, Canada</span>
+  </div>
+  <div class="visits" id="visits" aria-live="polite" hidden>
+   <div class="vk"><i aria-hidden="true"></i>Live · all-time visits</div>
+   <b id="visitsN">—</b>
+   <span class="vs" id="visitsS">Counting since November 2026</span>
   </div>
  </div>
 </section>
@@ -2472,6 +2489,25 @@ $('#skills').innerHTML=SK.map(s=>`<div class="sk rv"><h3><i style="background:${
   document.addEventListener('cockpit-pick',e=>{if(!e.target.closest||!e.target.closest('#hvga'))return;
     const k=/^star/.test(e.detail.tag)?'stars':'vga',G=grp(k);if(!G)return;
     point(k,`That pixel came from: ${G.label.toLowerCase()} (${G.share} % of placed cells)`);hold=setTimeout(()=>{hi(null);say(idleTxt())},5000)});
+})();
+
+
+/* ---------- visit counter: one hit per browser session on the live site, shown live on About ---------- */
+(function(){
+  const API='https://abacus.jasoncameron.dev',K='zain-usmani10-github-io/visits';
+  const live=location.hostname==='zain-usmani10.github.io';
+  const box=$('#visits'),num=$('#visitsN'),onAbout=document.body.dataset.page==='about'&&box;
+  let shown=null;
+  const put=v=>{if(typeof v!=='number'||v<0||!onAbout)return;box.hidden=false;
+    if(shown!==null&&v>shown){num.classList.add('up');setTimeout(()=>num.classList.remove('up'),1200)}
+    shown=v;num.textContent=v.toLocaleString('en-US')};
+  const get=u=>fetch(API+u,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>d&&put(d.value)).catch(()=>{});
+  let first;
+  try{if(live&&!sessionStorage.getItem('zp-v')){sessionStorage.setItem('zp-v','1');first=get('/hit/'+K)}}catch(_){}
+  if(!onAbout)return;
+  (first||get('/get/'+K));
+  setInterval(()=>{if(!document.hidden)get('/get/'+K)},15000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)get('/get/'+K)});
 })();
 
 /* ---------- reveals, counters ---------- */
