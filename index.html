@@ -669,7 +669,7 @@ body:not([data-page=home]) .sec-head h2{margin-top:0}
 .sec-head h2:after{content:"";display:block;width:56px;height:4px;border-radius:2px;background:var(--ember);margin-top:20px}
 .dark .sec-head h2:after{background:var(--brass)}
 /* Home: the outlined number sits just left of the title, one underline under both */
-[data-page=home] .sec-head{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:22px;align-items:start}
+[data-page=home] .sec-head{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:clamp(24px,2.3vw,44px);align-items:start}
 [data-page=home] .sec-head>div:not(.sec-num){display:contents}
 [data-page=home] .sec-head>div>*:not(h2){grid-column:1/-1;justify-self:start}
 [data-page=home] .sec-head .sec-num{grid-column:1;grid-row:1;margin:0;padding-top:.06em}
