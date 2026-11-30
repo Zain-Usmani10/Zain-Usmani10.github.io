@@ -216,6 +216,41 @@ CASES = [
   "links": [],
  },
  {
+  "slug": "vision-pipeline", "group": "robotics", "back": ("index.html#vision", "Monocular vision on the main page"),
+  "title": "Monocular 3D Vision Pipeline", "kicker": "Vision and FPGA acceleration · 2026",
+  "deck": "One ordinary camera, no LiDAR and no stereo pair: depth for every pixel, the path the camera took, and a 3D point cloud in metres. Then the depth network shrunk to INT8 and turned into RTL.",
+  "facts": [("Role", "Depth, pose and point cloud pipeline; INT8 quantization and RTL generation; camera and board bring-up"),
+            ("When", "April – August 2026"),
+            ("Built with", "Depth Anything 3, FastDepth, TensorRT, PyTorch, Brevitas, QONNX, cgra4ml, Yosys, OpenCV, SVO 2.0, AMD Kria KV260, AR1335 MIPI camera, GStreamer, C++, Python")],
+  "nums": [("92x", "fewer parameters: 350M to 3.8M"), ("4x", "smaller weights at INT8"), ("4.6x", "depth-scale error removed")],
+  "figs": [("pointcloud.jpg", "The point cloud: 15,792 points rebuilt from a single camera frame, coloured by depth"),
+           ("depth_input_matched.jpg", "The input: one frame from a moving phone camera"),
+           ("depth_magma.jpg", "Metric depth for every pixel, near in orange and far in purple"),
+           ("calib_1.jpg", "Checkerboard calibration, used when the lens or stabilisation changes the focal length")],
+  "chapters": [
+   ("Depth from one camera", """
+<p>A single image has no depth in it, only hints: texture getting finer, edges converging, things blocking other things. A metric depth network reads those hints and gives every pixel a distance in metres, not just a near-to-far ordering. Robots need metres, or they can't tell a wall at 1 m from one at 3 m.</p>
+<p>Turning a depth map into points needs the camera's focal length in pixels. From a phone's spec sheet that is f<sub>px</sub> = f<sub>35</sub> × width / 36. Each pixel then goes back out along its own ray: X = (u − c<sub>x</sub>) × Z / f<sub>x</sub>, and the same for Y.</p>
+<p>Electronic stabilisation quietly crops the sensor, which narrows the view and makes the true focal length longer than the spec. When that happens, a checkerboard calibration overrides the number. The web front end carries presets for over 100 phones, so most people never need to calibrate.</p>"""),
+   ("Where the camera went", """
+<p>One frame gives one cloud. To map a room, every frame has to know where the camera was. Feature points are tracked from frame to frame with Lucas-Kanade optical flow, and the essential matrix between frames gives the rotation and translation.</p>
+<p>RANSAC throws out points that don't agree with the majority, so a person walking through the shot doesn't drag the camera estimate with them. Small errors still add up over thousands of frames, so when the camera sees a place again, a loop closure spreads the accumulated error back along the whole path.</p>
+<p>Points that float on their own, away from any surface, are removed statistically before the cloud is saved.</p>"""),
+   ("A network small enough for hardware", """
+<p>The first depth model was a 350-million-parameter transformer: accurate, and far too big for a small FPGA. I replaced it with FastDepth, a 3.8-million-parameter CNN, 92 times fewer parameters.</p>
+<p>The smaller network's depth came out 4.6 times off in scale. It had been trained on a camera with a different focal length, and depth from one image scales with focal length. Rescaling its output by the ratio of the two focal lengths removed the error.</p>
+<p>For the GPU version, the depth model is compiled into a TensorRT engine at FP16, which runs without the original research code.</p>"""),
+   ("From weights to RTL", """
+<p>Quantizing FastDepth to INT8 with Brevitas cut weight storage by 4x. I exported it as QONNX, generated RTL from it with cgra4ml, and synthesized that with Yosys.</p>
+<p>The netlist had 162,188 discrete flip-flops, 35% of 461,920 cells, and zero memories. The buffers had been written in a way synthesis could only build from registers. I rewrote them as synchronous-read memories, which map onto block RAM, and that made a UMC 22 nm gate-equivalent estimate possible.</p>"""),
+   ("On the board", """
+<p>The target was an AMD Kria KV260 with a 13 MP AR1335 camera over MIPI, brought up through GStreamer.</p>
+<p>The camera delivers NV12 frames: a full-resolution brightness plane followed by colour at quarter resolution. The tracker only needs brightness, and the depth network needs colour, so I wrote a C++ buffer fork. The brightness plane, two thirds of every buffer, goes to the CPU tracker (SVO 2.0), and RGB goes to the FPGA for depth.</p>"""),
+  ],
+  "built": "Depth Anything 3, FastDepth, TensorRT, PyTorch, Brevitas, QONNX, cgra4ml, Yosys, OpenCV, SVO 2.0, C++, GStreamer, Python, Flask, Three.js",
+  "links": [("Source on GitHub", GH + "/Vision_Pipeline")],
+ },
+ {
   "slug": "routescout", "group": "robotics", "back": ("index.html#projects", "All projects"),
   "title": "RouteScout Rover", "kicker": "Robotics · McHacks 13 · January 2026",
   "deck": "Road inspection in miniature: a rover that maps with LiDAR and pins potholes onto the live map, built in 24 hours.",
