@@ -1048,6 +1048,20 @@ body:not([data-page=home]) #work{display:none}
 .wave,.die svg{cursor:auto}
 .proof{cursor:pointer}
 .compare img{cursor:ew-resize}
+
+/* ===== the real Quartus Chip Planner view ===== */
+.die-real{margin-left:auto;padding:0;border:0;background:none;font:inherit;color:#e9a94a;cursor:pointer}
+.die-real:hover{color:#f4e9d8}
+.cs-ch{display:flow-root}
+.cs-fig{float:right;width:min(300px,38%);margin:6px 0 18px 32px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+.cs-fig img{display:block;width:100%;height:auto}
+.cs-fig figcaption{padding:8px 12px;font-family:var(--mono);font-size:var(--fs-label);color:var(--mut)}
+@media (max-width:760px){.cs-fig{float:none;width:100%;margin:14px 0}}
+
+/* rows without a case study: highlights and tools in place of the story */
+.prow .list.pl{margin:0;max-width:84ch}
+.prow .list.pl li{color:var(--fg2);font-size:var(--fs-body);line-height:1.65}
+.prow .ptools{margin-top:14px;font-family:var(--mono);font-size:var(--fs-label);color:var(--mut);max-width:84ch}
 </style>
 </head>
 <body data-page="hardware">
@@ -1137,7 +1151,7 @@ body:not([data-page=home]) #work{display:none}
    </div>
    <div class="bench" id="hbench">
     <div class="die" id="hdie">
-     <div class="bench-h"><b>On the chip</b><span>MAX 10 · placed by Quartus</span></div>
+     <div class="bench-h"><b>On the chip</b><span>MAX 10 · placed by Quartus</span><button type="button" class="die-real" id="dieReal">Chip Planner view ↗</button></div>
      <svg role="img" aria-label="Floorplan of the Intel MAX 10 FPGA: each square is a logic block Interstellar uses, coloured by the module placed there"></svg>
      <div class="die-r" aria-live="polite"></div>
     </div>
@@ -2243,18 +2257,13 @@ const DG={
       <div class="thumbs">${p.m.map((m,j)=>`<button aria-label="Show image ${j+1}" aria-current="${j===0}"><img decoding="async" src="assets/img/${m[0]}" alt="" loading="lazy"></button>`).join('')}</div></div>`}
     else media=`<div><div class="diagram">${DG[p.dg]}</div></div>`;
     const cs=CS[p.t],num=String(idx+1).padStart(2,'0'),glyph=`<svg class="glyph" viewBox="0 0 44 44" aria-hidden="true">${GLYPH[p.ic]||''}</svg>`;
-    if(!cs){   // listed only: no drop-down, no case study
-      row.classList.add('static');
-      row.innerHTML=`<div class="prow-h"><span class="n">${num}</span>${glyph}<span><h3>${esc(p.t)}</h3><span class="one">${esc(p.s)}</span></span><span class="side">${p.d?`<span class="date">${p.d}</span>`:''}</span><span></span></div>`;
-      host.appendChild(row);return;
-    }
-    const href='work/'+cs[0]+'.html';
+    const href=cs?'work/'+cs[0]+'.html':null;   // no case study: the row still opens, with its highlights
     row.innerHTML=`<i class="slash" aria-hidden="true"></i><button aria-expanded="false" aria-controls="${id}"><span class="n">${num}</span>${glyph}
       <span><h3>${esc(p.t)}</h3><span class="one">${esc(p.s)}</span></span>
       <span class="side">${p.d?`<span class="date">${p.d}</span>`:''}<span class="cs-slot" aria-hidden="true"></span></span><span class="plus" aria-hidden="true"></span></button>
-      <a class="cs-link" href="${href}">Case study →</a>
+      ${href?`<a class="cs-link" href="${href}">Case study →</a>`:''}
       <div class="pbody" id="${id}"><div><div class="pinner${p.m?'':' noimg'}">${media}
-      <div><p class="pstory">${esc(cs[1])}</p>${p.kv?`<div class="kv">${p.kv.map(k=>`<div><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('')}</div>`:''}<div class="pacts"><a class="cs-btn" href="${href}"><span>Case study</span><b>${esc(p.t)}</b><i aria-hidden="true">→</i></a>${p.link?`<a class="plink" href="${p.link}" target="_blank" rel="noopener">Devpost ↗</a>`:''}</div></div></div></div></div>`;
+      <div>${cs?`<p class="pstory">${esc(cs[1])}</p>`:`<ul class="list pl">${(p.l||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${p.tools?`<p class="ptools">${esc(p.tools)}</p>`:''}`}${p.kv?`<div class="kv">${p.kv.map(k=>`<div><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('')}</div>`:''}<div class="pacts">${href?`<a class="cs-btn" href="${href}"><span>Case study</span><b>${esc(p.t)}</b><i aria-hidden="true">→</i></a>`:''}${p.link?`<a class="plink" href="${p.link}" target="_blank" rel="noopener">Devpost ↗</a>`:''}</div></div></div></div></div>`;
     host.appendChild(row);
     const btn=row.querySelector('button');
     btn.addEventListener('click',()=>{const o=row.classList.toggle('open');btn.setAttribute('aria-expanded',o);if(o){slashOpen(row,p.g);if(FXMAP[p.ic])runFX(FXMAP[p.ic],row)}});
@@ -2357,7 +2366,8 @@ document.addEventListener('click',e=>{const im=e.target.closest('img');if(!im||l
   if(im.closest('.thumbs,.compare,[data-lb],.gal .main,#lb,nav,.srcclip,.xlogo'))return;
   if(!im.closest('section,header'))return;
   openLB(im.currentSrc||im.src,im.alt||'')});
-$('#lbx').onclick=()=>lb.close();lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
+$('#lbx').onclick=()=>lb.close();
+{const b=$('#dieReal');if(b)b.addEventListener('click',()=>openLB('assets/img/inter_chip_planner.png','Quartus Chip Planner: Interstellar placed on the Intel MAX 10, with its modules highlighted'))}lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
 
 /* ---------- skills ---------- */
 const SK=[

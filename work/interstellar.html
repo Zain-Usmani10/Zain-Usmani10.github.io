@@ -1049,6 +1049,20 @@ body:not([data-page=home]) #work{display:none}
 .wave,.die svg{cursor:auto}
 .proof{cursor:pointer}
 .compare img{cursor:ew-resize}
+
+/* ===== the real Quartus Chip Planner view ===== */
+.die-real{margin-left:auto;padding:0;border:0;background:none;font:inherit;color:#e9a94a;cursor:pointer}
+.die-real:hover{color:#f4e9d8}
+.cs-ch{display:flow-root}
+.cs-fig{float:right;width:min(300px,38%);margin:6px 0 18px 32px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+.cs-fig img{display:block;width:100%;height:auto}
+.cs-fig figcaption{padding:8px 12px;font-family:var(--mono);font-size:var(--fs-label);color:var(--mut)}
+@media (max-width:760px){.cs-fig{float:none;width:100%;margin:14px 0}}
+
+/* rows without a case study: highlights and tools in place of the story */
+.prow .list.pl{margin:0;max-width:84ch}
+.prow .list.pl li{color:var(--fg2);font-size:var(--fs-body);line-height:1.65}
+.prow .ptools{margin-top:14px;font-family:var(--mono);font-size:var(--fs-label);color:var(--mut);max-width:84ch}
 </style>
 </head>
 <body data-page="case">
@@ -1080,6 +1094,7 @@ body:not([data-page=home]) #work{display:none}
 <p>The loopback step is where I found out which end of header JP1 pins 1 and 2 are on: the header end, next to the R2 and R3 labels. The bridge round trip returned 21 CRC-valid STATUS frames in 2 s. Before the two boards were ever connected, I checked continuity with the power off and measured each TX idle level at about 3.3 V.</p>
 <p>The Python tests and the Verilog testbenches check the same golden protocol frames, Byte for Byte. If the software and hardware sides ever disagree, a test fails on the laptop instead of the board failing on the table.</p></div></section><section class="cs-ch cs-row rv"><div class="cs-n">04</div><div><h2>Breaking it on purpose</h2><p>State, the record of fired burns, fuel and both burn ticks are each stored three times and read through a majority voter. Two switches on the board break that on purpose.</p>
 <p>SW0 corrupts one copy. It was outvoted, the masked-fault count went from 0 to 1, and the capture burn still fired at tick 3500. SW1 makes all three copies disagree. The board latched SAFE with reason NO_MAJORITY and skipped the capture burn, so the shuttle on screen sailed past Mars.</p>
+<figure class="cs-fig"><img src="assets/img/inter_chip_planner.png" alt="Quartus Chip Planner: Interstellar placed on the Intel MAX 10, with its modules highlighted" loading="lazy" decoding="async"><figcaption>Quartus Chip Planner · Interstellar on the MAX 10</figcaption></figure>
 <p>Synthesis tools are good at merging identical logic, which would quietly undo all of this. I checked the fitted Quartus netlist: 101 registers in each of the three lanes, and none of them listed as removed during synthesis.</p>
 <p>The limits are documented too. The plan, tick counter, voter and UART are not triplicated, and two wrong copies that agree would outvote the right one. This is a fault-injection demonstration, not radiation hardening.</p></div></section><section class="cs-ch cs-row rv"><div class="cs-n">05</div><div><h2>The cockpit</h2><p>The board also draws its own cockpit on a VGA monitor at 640 × 480. Nothing is stored as a picture: every pixel is worked out as it is drawn, from the stars to the lettering. The cockpit on the <a href="index.html#idemo">main page</a> is a pixel-for-pixel port of that Verilog. Click any pixel there to see the line that coloured it.</p></div></section></div>
   <div class="cs-gal"><figure class="rv" data-ph><img src="assets/img/inter_fpga_board.jpg" alt="Terasic DE10-Lite with the XIAO ESP32S3 bridge on header JP1 and the VGA cable" loading="lazy" decoding="async"></figure><figure class="rv" data-ph><img src="assets/img/inter_blackout.jpg" alt="During the blackout: contact lost, a dashed estimate behind the shuttle" loading="lazy" decoding="async"></figure><figure class="rv" data-ph><img src="assets/img/inter_mars_arrival.jpg" alt="Arrived at Mars: the route, the fuel used and the option to start over" loading="lazy" decoding="async"></figure></div>
@@ -1164,7 +1179,8 @@ document.addEventListener('click',e=>{const im=e.target.closest('img');if(!im||l
   if(im.closest('.thumbs,.compare,[data-lb],.gal .main,#lb,nav,.srcclip,.xlogo'))return;
   if(!im.closest('section,header'))return;
   openLB(im.currentSrc||im.src,im.alt||'')});
-$('#lbx').onclick=()=>lb.close();lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
+$('#lbx').onclick=()=>lb.close();
+{const b=$('#dieReal');if(b)b.addEventListener('click',()=>openLB('assets/img/inter_chip_planner.png','Quartus Chip Planner: Interstellar placed on the Intel MAX 10, with its modules highlighted'))}lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
 
 
 /* ---------- reveals, counters ---------- */
