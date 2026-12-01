@@ -393,11 +393,11 @@ section>.wrap,.hero>.wrap{position:relative;z-index:1}
 .orbit-hint.small svg{width:74px;height:74px}
 .orbit-hint.gone{opacity:0;transform:translate(-50%,-50%) scale(.9);animation:none}
 /* the hero hint turns a few times and then rests; a solid backing instead of a live blur over the moving cloud */
-#viewer .orbit-hint,#viewer .orbit-hint .spin,#viewer .orbit-hint .mer{animation-iteration-count:3}
-#viewer .orbit-hint span{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(20,12,8,.74)}
-#viewer .orbit-hint{left:18px;right:auto;top:62px;transform:none;align-items:flex-start}
-#viewer .orbit-hint svg{display:none}
-#viewer .orbit-hint.gone{transform:none}
+:is(#viewer,#visViewer) .orbit-hint,:is(#viewer,#visViewer) .orbit-hint .spin,:is(#viewer,#visViewer) .orbit-hint .mer{animation-iteration-count:3}
+:is(#viewer,#visViewer) .orbit-hint span{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(20,12,8,.74)}
+:is(#viewer,#visViewer) .orbit-hint{left:18px;right:auto;top:62px;transform:none;align-items:flex-start}
+:is(#viewer,#visViewer) .orbit-hint svg{display:none}
+:is(#viewer,#visViewer) .orbit-hint.gone{transform:none}
 @keyframes hintspin{to{transform:rotate(360deg)}}
 @keyframes hintmer{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.12)}}
 @keyframes hintfloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
@@ -1068,12 +1068,16 @@ body:not([data-page=home]) #work{display:none}
 .pc-ctl{position:absolute;right:14px;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:6px}
 .pc-ctl button{width:32px;height:32px;border-radius:8px;border:1px solid rgba(233,169,74,.35);background:rgba(20,12,8,.74);color:#f4e9d8;font:500 17px/1 var(--mono);cursor:pointer;display:grid;place-items:center;transition:border-color .2s,color .2s}
 .pc-ctl button:hover{border-color:#e9a94a;color:#e9a94a}
-#viewer.engaged{touch-action:none}
+:is(#viewer,#visViewer).engaged{touch-action:none}
 
 /* monocular vision section */
 .vis-acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:6px}
 .vis-try{border-color:rgba(233,169,74,.45);color:#f4e9d8;background:transparent}
 .vis-try:hover{border-color:#e9a94a;color:#e9a94a}
+
+/* live point cloud in the vision section */
+#visViewer{aspect-ratio:auto;max-height:none;height:100%;min-height:340px;border-radius:12px}
+@media (min-width:901px){#vision .research{grid-template-columns:1.55fr 1fr}#vision .mosaic{grid-template-columns:1.9fr 1fr;grid-template-rows:230px 230px}}
 </style>
 </head>
 <body data-page="case">
