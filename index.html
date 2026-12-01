@@ -392,11 +392,11 @@ section>.wrap,.hero>.wrap{position:relative;z-index:1}
 .orbit-hint.small svg{width:74px;height:74px}
 .orbit-hint.gone{opacity:0;transform:translate(-50%,-50%) scale(.9);animation:none}
 /* the hero hint turns a few times and then rests; a solid backing instead of a live blur over the moving cloud */
-#viewer .orbit-hint,#viewer .orbit-hint .spin,#viewer .orbit-hint .mer{animation-iteration-count:3}
-#viewer .orbit-hint span{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(20,12,8,.74)}
-#viewer .orbit-hint{left:18px;right:auto;top:62px;transform:none;align-items:flex-start}
-#viewer .orbit-hint svg{display:none}
-#viewer .orbit-hint.gone{transform:none}
+:is(#viewer,#visViewer) .orbit-hint,:is(#viewer,#visViewer) .orbit-hint .spin,:is(#viewer,#visViewer) .orbit-hint .mer{animation-iteration-count:3}
+:is(#viewer,#visViewer) .orbit-hint span{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(20,12,8,.74)}
+:is(#viewer,#visViewer) .orbit-hint{left:18px;right:auto;top:62px;transform:none;align-items:flex-start}
+:is(#viewer,#visViewer) .orbit-hint svg{display:none}
+:is(#viewer,#visViewer) .orbit-hint.gone{transform:none}
 @keyframes hintspin{to{transform:rotate(360deg)}}
 @keyframes hintmer{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.12)}}
 @keyframes hintfloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
@@ -1067,12 +1067,16 @@ body:not([data-page=home]) #work{display:none}
 .pc-ctl{position:absolute;right:14px;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:6px}
 .pc-ctl button{width:32px;height:32px;border-radius:8px;border:1px solid rgba(233,169,74,.35);background:rgba(20,12,8,.74);color:#f4e9d8;font:500 17px/1 var(--mono);cursor:pointer;display:grid;place-items:center;transition:border-color .2s,color .2s}
 .pc-ctl button:hover{border-color:#e9a94a;color:#e9a94a}
-#viewer.engaged{touch-action:none}
+:is(#viewer,#visViewer).engaged{touch-action:none}
 
 /* monocular vision section */
 .vis-acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:6px}
 .vis-try{border-color:rgba(233,169,74,.45);color:#f4e9d8;background:transparent}
 .vis-try:hover{border-color:#e9a94a;color:#e9a94a}
+
+/* live point cloud in the vision section */
+#visViewer{aspect-ratio:auto;max-height:none;height:100%;min-height:340px;border-radius:12px}
+@media (min-width:901px){#vision .research{grid-template-columns:1.55fr 1fr}#vision .mosaic{grid-template-columns:1.9fr 1fr;grid-template-rows:230px 230px}}
 </style>
 </head>
 <body data-page="home">
@@ -1149,7 +1153,7 @@ body:not([data-page=home]) #work{display:none}
    <div class="viewer" id="viewer" aria-label="Interactive 3D point cloud reconstructed from one depth frame. Drag to rotate, right-drag or Shift-drag to pan, scroll or pinch to zoom.">
     <canvas id="cloud"></canvas>
     <span class="corner a"></span><span class="corner b"></span><span class="corner c"></span><span class="corner d"></span>
-    <div class="hud tl">3D MONOCULAR DEPTH PERCEPTION → POINT CLOUD<br><b id="npts">0</b> points</div>
+    <div class="hud tl">3D MONOCULAR DEPTH PERCEPTION → POINT CLOUD<br><b id="npts" class="npts">0</b> points</div>
     <div class="pc-ctl" role="group" aria-label="Point cloud view"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="reset" aria-label="Reset view">⟲</button></div>
     <div class="hud br"><div class="scale"><span>0.79 m</span><i></i><span>1.81 m</span></div></div>
     <div class="orbit-hint small" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><marker id="ahA" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><circle cx="60" cy="60" r="26"/><ellipse class="mer" cx="60" cy="60" rx="12" ry="26"/><ellipse cx="60" cy="60" rx="26" ry="8"/><g class="spin"><path d="M60 13 A47 47 0 0 1 105 48" marker-end="url(#ahA)"/><path d="M60 107 A47 47 0 0 1 15 72" marker-end="url(#ahA)"/></g></svg><span>drag: orbit · right-drag: pan · scroll: zoom</span></div>
@@ -1518,13 +1522,19 @@ body:not([data-page=home]) #work{display:none}
   </div>
   <div class="research">
    <div class="mosaic rv">
-    <figure class="tall" data-ph><img decoding="async" src="assets/img/pointcloud.jpg" alt="Point cloud rebuilt from a single camera frame, coloured by depth" loading="lazy"></figure>
+    <div class="viewer tall" id="visViewer" aria-label="Interactive 3D point cloud from one camera frame. Drag to rotate, right-drag or Shift-drag to pan, scroll or pinch to zoom.">
+     <canvas></canvas>
+     <div class="hud tl">LIVE · ONE FRAME → 3D POINTS<br><b class="npts">0</b> points</div>
+     <div class="orbit-hint small" aria-hidden="true"><span>drag: orbit · right-drag: pan · scroll: zoom</span></div>
+     <div class="pc-ctl" role="group" aria-label="Point cloud view"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="reset" aria-label="Reset view">⟲</button></div>
+     <div class="hud br"><div class="scale"><span>0.79 m</span><i></i><span>1.81 m</span></div></div>
+    </div>
     <figure data-ph><img decoding="async" src="assets/img/depth_input_matched.jpg" alt="Input frame from a moving phone camera" loading="lazy" style="aspect-ratio:16/9"></figure>
     <figure data-ph><img decoding="async" src="assets/img/depth_magma.jpg" alt="Metric depth map of the same frame" loading="lazy" style="aspect-ratio:16/9"></figure>
    </div>
    <div>
     <p class="intro rv" style="margin-bottom:22px">One ordinary camera in, a 3D point cloud in metres out. Then the depth network shrunk to INT8, turned into RTL, and fed by a camera on an AMD Kria KV260.</p>
-    <div class="vis-acts rv"><a class="cs-btn" href="work/vision-pipeline.html"><span>Case study</span><b>From one camera to a point cloud, and into hardware</b><i aria-hidden="true">→</i></a><button type="button" class="btn vis-try" id="tryCloud">Explore the 3D point cloud ↑</button></div>
+    <div class="vis-acts rv"><a class="cs-btn" href="work/vision-pipeline.html"><span>Case study</span><b>From one camera to a point cloud, and into hardware</b><i aria-hidden="true">→</i></a></div>
     <details class="more"><summary>Details</summary><div class="more-body">
     <ul class="list">
      <li>A metric depth network gives every pixel a distance in metres; each pixel is projected back out along its own ray using the camera's focal length.</li>
@@ -1688,10 +1698,11 @@ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const SCR={heroP:0,vel:0};
 
-/* ---------- point cloud ---------- */
-(function(){
+/* ---------- point cloud: one mount per viewer (header, and the vision section) ---------- */
+function mountCloud(box,opt){
+  if(!box)return;opt=opt||{};
   // WebGL draws all points in one call on the GPU; the 2D canvas path below is the fallback
-  let cv=$('#cloud');const box=$('#viewer');
+  let cv=box.querySelector('canvas');
   let gl=null;try{gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,powerPreference:'low-power'})}catch(_){}
   // a canvas keeps its first context, so a fresh one is needed to fall back to 2D
   if(gl&&gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1]<16){gl=null;const c2=cv.cloneNode();cv.replaceWith(c2);cv=c2}
@@ -1718,7 +1729,7 @@ const SCR={heroP:0,vel:0};
   const cols=[];for(let k=0;k<32;k++){const x=k/31*(stops.length-1),a=Math.floor(x),b=Math.min(a+1,stops.length-1),m=x-a;
     const c=stops[a].map((q,j)=>Math.round(q+(stops[b][j]-q)*m));cols.push(`rgb(${c[0]},${c[1]},${c[2]})`)}
   const buckets=Array.from({length:32},()=>[]);for(let i=0;i<N;i++)buckets[C[i]].push(i);
-  $('#npts').textContent=N.toLocaleString();
+  box.querySelectorAll('.npts').forEach(e=>e.textContent=N.toLocaleString());
   // GPU path: the same build, rotation and projection as the 2D loop, done per point in the vertex shader.
   // Additive blending matches 'lighter'. Points snap to whole pixels, so alpha is scaled by area to keep the brightness.
   let U=null;
@@ -1762,7 +1773,7 @@ gl_Position=vec4(X.x/R.x*2.-1.,1.-X.y/R.y*2.,0.,1.);gl_PointSize=n;v=vec4(c,sa.y
     const fk=Math.min(3,(now-lastF)/16.67),lk=1-Math.pow(.92,fk);lastF=now;
     if(auto&&!drag)tyaw+=0.0022*fk;
     yaw+=(tyaw-yaw)*lk;pitch+=(tpitch-pitch)*lk;zoom+=(tzoom-zoom)*lk;panX+=(tpanX-panX)*lk;panY+=(tpanY-panY)*lk;
-    const hp=SCR.heroP, yw=yaw+hp*.9, D=2.6+hp*1.4;
+    const hp=opt.hero?SCR.heroP:0, yw=yaw+hp*.9, D=2.6+hp*1.4;
     const w=cv.width,h=cv.height,mn=Math.min(w,h),sc=mn*0.95*zoom,ox=panX*mn,oy=panY*mn,cy_=Math.cos(yw),sy=Math.sin(yw),cp=Math.cos(pitch),sp=Math.sin(pitch);
     const ps=Math.max(1.4,w/430)*Math.min(1.6,Math.max(.8,Math.sqrt(zoom/Z0)));
     if(gl){
@@ -1790,7 +1801,7 @@ gl_Position=vec4(X.x/R.x*2.-1.,1.-X.y/R.y*2.,0.,1.);gl_PointSize=n;v=vec4(c,sa.y
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  const vid=$('#srcvid');if(vid&&reduce){vid.removeAttribute('autoplay');vid.pause()}
+  const vid=opt.vid||null;if(vid&&reduce){vid.removeAttribute('autoplay');vid.pause()}
   new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vid&&!reduce){if(vis)vid.play().catch(()=>{});else vid.pause()}}).observe(box);
   // orbit with one pointer; pan with right-drag, Shift-drag or two fingers; zoom with the wheel (once engaged), a pinch or the buttons
   const ZMIN=.6,ZMAX=6,setZ=z=>{tzoom=Math.max(ZMIN,Math.min(ZMAX,z))},clampP=v=>Math.max(-1.2,Math.min(1.2,v));
@@ -1816,7 +1827,9 @@ gl_Position=vec4(X.x/R.x*2.-1.,1.-X.y/R.y*2.,0.,1.);gl_PointSize=n;v=vec4(c,sa.y
   box.addEventListener('wheel',e=>{if(!engaged&&!e.ctrlKey)return;e.preventDefault();setZ(tzoom*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)))},{passive:false});
   box.querySelectorAll('.pc-ctl button').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.z;
     if(k==='in')setZ(tzoom*1.3);else if(k==='out')setZ(tzoom/1.3);else{Z0=z0();setZ(Z0);tpanX=tpanY=0;tpitch=.16;tyaw=yaw;auto=!reduce}}));
-})();
+}
+mountCloud($('#viewer'),{hero:true,vid:$('#srcvid')});
+mountCloud($('#visViewer'));
 
 
 /* ---------- timing-diagram strips (GTKWave-style, hover for values) ---------- */
@@ -2786,7 +2799,7 @@ addEventListener('load',()=>{if(G)ScrollTrigger.refresh()});
 (function(){if(!('IntersectionObserver' in window))return;
   const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('anim-off',!e.isIntersecting)),{rootMargin:'100px 0px'});
   $$('.flow,.srclink,.dataflow,.orbit-hint').forEach(el=>io.observe(el))})();
-(function(){const v=$('#viewer'),h=v&&v.querySelector('.orbit-hint');if(!h)return;const off=()=>h.classList.add('gone');['pointerdown'].forEach(e=>v.addEventListener(e,off,{passive:true,once:true}))})();
+document.querySelectorAll('.viewer').forEach(v=>{const h=v.querySelector('.orbit-hint');if(!h)return;v.addEventListener('pointerdown',()=>h.classList.add('gone'),{passive:true,once:true})});
 </script>
 </body>
 </html>
