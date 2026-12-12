@@ -11,7 +11,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js';
 const OC_URL='https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js';
 const load=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
-let threeP=null;const getThree=()=>threeP||(threeP=load(THREE_URL).then(()=>load(OC_URL)).then(()=>window.THREE));
+let threeP=null;const getThree=()=>threeP||(threeP=(window.threeCore||(window.threeCore=load(THREE_URL))).then(()=>load(OC_URL)).then(()=>window.THREE));
 
 /* ================= mission model ================= */
 const TRIP=259, D0=Date.UTC(2026,10,15);      // the Earth -> Mars plan: 259 days
