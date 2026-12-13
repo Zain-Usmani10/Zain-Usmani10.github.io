@@ -1030,7 +1030,7 @@ body:not([data-page=home]) #work{display:none}
 .visits .vk{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:var(--fs-label);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .visits .vk i{width:8px;height:8px;border-radius:2px;background:#4f7a3a}
 .visits .vn{display:grid;grid-template-columns:repeat(2,auto);gap:32px}
-.visits .vn>div{display:flex;flex-direction:column;gap:6px}
+.visits .vn>div:not([hidden]){display:flex;flex-direction:column;gap:6px}
 .visits b{font-family:var(--display);font-weight:600;font-size:clamp(34px,3.6vw,48px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--fg);transition:color .6s}
 .visits b.up{color:var(--ember-hi)}
 .visits .vs{font-size:var(--fs-sm);color:var(--mut)}
@@ -1719,7 +1719,7 @@ body:not([data-page=home]) #keys{display:none}
    <div class="vk"><i aria-hidden="true"></i>Live · visits</div>
    <div class="vn">
     <div><b id="visitsN">—</b><span class="vs">Total, since November 2026</span></div>
-    <div><b id="visitsU">—</b><span class="vs">Unique, since December 2026</span></div>
+    <div id="visitsUB" hidden><b id="visitsU">—</b><span class="vs">Unique, since December 2026</span></div>
    </div>
    <span class="vs" id="visitsO" hidden></span>
   </div>
@@ -2672,7 +2672,8 @@ $('#skills').innerHTML=SK.map(s=>`<div class="sk rv"><h3><i style="background:${
    visits:  one hit per browser session
    uniques: one hit per browser, ever
    others:  like visits, but skips browsers marked as the owner's. Open any tab page with ?me=1 to mark a browser
-            (?me=0 to undo); a marked browser also sees the "not you" count on About. */
+            (?me=0 to undo).
+   About shows everyone the total; only a marked browser also sees uniques and others. */
 (function(){
   const API='https://abacus.jasoncameron.dev',NS='zain-usmani10-github-io/';
   const live=location.hostname==='zain-usmani10.github.io';
@@ -2684,10 +2685,10 @@ $('#skills').innerHTML=SK.map(s=>`<div class="sk rv"><h3><i style="background:${
   const shown={};
   const show={
     visits:(v,up)=>num($('#visitsN'),v,up),
-    uniques:(v,up)=>num($('#visitsU'),v,up),
+    uniques:(v,up)=>{$('#visitsUB').hidden=false;num($('#visitsU'),v,up)},
     others:v=>{const o=$('#visitsO');o.hidden=false;o.textContent=`Not you: ${v.toLocaleString('en-US')} since December 13, 2026`}};
   const num=(el,v,up)=>{el.textContent=v.toLocaleString('en-US');if(up){el.classList.add('up');setTimeout(()=>el.classList.remove('up'),1200)}};
-  const put=(k,v)=>{if(typeof v!=='number'||v<0||!onAbout||(k==='others'&&!me))return;box.hidden=false;
+  const put=(k,v)=>{if(typeof v!=='number'||v<0||!onAbout||(k!=='visits'&&!me))return;box.hidden=false;
     show[k](v,k in shown&&v>shown[k]);shown[k]=v};
   // a counter that has never been hit answers 404: that is a zero
   const call=(verb,k)=>fetch(API+'/'+verb+'/'+NS+k,{cache:'no-store'}).then(r=>r.ok?r.json():r.status===404?{value:0}:null).then(d=>d&&put(k,d.value)).catch(()=>{});
@@ -2697,7 +2698,7 @@ $('#skills').innerHTML=SK.map(s=>`<div class="sk rv"><h3><i style="background:${
     try{if(!localStorage.getItem('zp-u')){localStorage.setItem('zp-u','1');hit('uniques')}}catch(_){}
   }
   if(!onAbout)return;
-  const keys=me?['visits','uniques','others']:['visits','uniques'],poll=()=>{if(!document.hidden)keys.forEach(k=>call('get',k))};
+  const keys=me?['visits','uniques','others']:['visits'],poll=()=>{if(!document.hidden)keys.forEach(k=>call('get',k))};
   keys.forEach(k=>sent[k]||call('get',k));
   setInterval(poll,15000);
   document.addEventListener('visibilitychange',poll);
