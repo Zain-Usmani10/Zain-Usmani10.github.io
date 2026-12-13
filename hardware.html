@@ -2671,9 +2671,9 @@ $('#skills').innerHTML=SK.map(s=>`<div class="sk rv"><h3><i style="background:${
 /* ---------- visit counter, shown live on About ----------
    visits:  one hit per browser session
    uniques: one hit per browser, ever
-   others:  like visits, but skips browsers marked as the owner's. Open any tab page with ?me=1 to mark a browser
+   notme:   like visits, but skips browsers marked as the owner's. Open any tab page with ?me=1 to mark a browser
             (?me=0 to undo).
-   About shows everyone the total; only a marked browser also sees uniques and others. */
+   About shows everyone the total; only a marked browser also sees uniques and notme. */
 (function(){
   const API='https://abacus.jasoncameron.dev',NS='zain-usmani10-github-io/';
   const live=location.hostname==='zain-usmani10.github.io';
@@ -2686,7 +2686,7 @@ $('#skills').innerHTML=SK.map(s=>`<div class="sk rv"><h3><i style="background:${
   const show={
     visits:(v,up)=>num($('#visitsN'),v,up),
     uniques:(v,up)=>{$('#visitsUB').hidden=false;num($('#visitsU'),v,up)},
-    others:v=>{const o=$('#visitsO');o.hidden=false;o.textContent=`Not you: ${v.toLocaleString('en-US')} since December 13, 2026`}};
+    notme:v=>{const o=$('#visitsO');o.hidden=false;o.textContent=`Not you: ${v.toLocaleString('en-US')} since December 13, 2026`}};
   const num=(el,v,up)=>{el.textContent=v.toLocaleString('en-US');if(up){el.classList.add('up');setTimeout(()=>el.classList.remove('up'),1200)}};
   const put=(k,v)=>{if(typeof v!=='number'||v<0||!onAbout||(k!=='visits'&&!me))return;box.hidden=false;
     show[k](v,k in shown&&v>shown[k]);shown[k]=v};
@@ -2694,11 +2694,11 @@ $('#skills').innerHTML=SK.map(s=>`<div class="sk rv"><h3><i style="background:${
   const call=(verb,k)=>fetch(API+'/'+verb+'/'+NS+k,{cache:'no-store'}).then(r=>r.ok?r.json():r.status===404?{value:0}:null).then(d=>d&&put(k,d.value)).catch(()=>{});
   const sent={},hit=k=>{sent[k]=1;call('hit',k)};
   if(live){
-    try{if(!sessionStorage.getItem('zp-v')){sessionStorage.setItem('zp-v','1');hit('visits');if(!me)hit('others')}}catch(_){}
+    try{if(!sessionStorage.getItem('zp-v')){sessionStorage.setItem('zp-v','1');hit('visits');if(!me)hit('notme')}}catch(_){}
     try{if(!localStorage.getItem('zp-u')){localStorage.setItem('zp-u','1');hit('uniques')}}catch(_){}
   }
   if(!onAbout)return;
-  const keys=me?['visits','uniques','others']:['visits'],poll=()=>{if(!document.hidden)keys.forEach(k=>call('get',k))};
+  const keys=me?['visits','uniques','notme']:['visits'],poll=()=>{if(!document.hidden)keys.forEach(k=>call('get',k))};
   keys.forEach(k=>sent[k]||call('get',k));
   setInterval(poll,15000);
   document.addEventListener('visibilitychange',poll);
